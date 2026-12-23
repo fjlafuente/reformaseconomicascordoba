@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Hero from '@/components/sections/Hero.astro';
+import MediaText from '@/components/sections/MediaText.astro';
+import SectionNav from '@/components/sections/SectionNav.astro';
+import ServiceBlocks from '@/components/sections/ServiceBlocks.astro';
+import BeforeAfterShowcase from '@/components/sections/BeforeAfterShowcase.astro';
+import Gallery from '@/components/sections/Gallery.astro';
+import Process from '@/components/sections/Process.astro';
+import Faq from '@/components/sections/Faq.astro';
+import Services from '@/components/sections/Services.astro';
+import CtaBanner from '@/components/sections/CtaBanner.astro';
+import {
+  getProjects,
+  getServices,
+  serviceDetail,
+  serviceMedia,
+  servicePhotos,
+} from '@/lib/content';
+import { process } from '@/data/home';
+import { primaryCta } from '@/config/navigation';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('servicios');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { data } = entry;
+const media = serviceMedia(entry);
+const others = (await getServices()).filter((s) => s.id !== entry.id).slice(0, 3);
+const photos = servicePhotos(entry);
+// Sin fotos propias se enseña el comparador ilustrado de esa estancia
+const projects = photos.length ? [] : (await getProjects()).filter((p) => p.room === data.room);
+const breadcrumbs = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Servicios', href: '/servicios/' },
+  { label: data.title },
+];
+const schema = {
+  breadcrumbs,
+  faqs: data.faqs,
+  service: { name: data.title, description: data.description, includes: data.includes },
+  image: data.cover && !data.generated ? { src: data.cover, alt: data.coverAlt } : undefined,
+  photos: data.gallery,
+};
+---
+
+<BaseLayout
+  title={data.seoTitle}
+  brand={false}
+  description={data.description}
+  image={data.generated ? undefined : data.cover}
+  schema={schema}
+>
+  <Hero
+    variant="split"
+    tone="soft"
+    title={data.heading}
+    lead={data.summary}
+    primary={primaryCta}
+    media={media}
+  >
+    <Breadcrumbs slot="top" items={breadcrumbs} />
+  </Hero>
+  <SectionNav
+    label="Apartados de la página"
+    items={data.blocks.map(({ id, nav }) => ({ id, label: nav }))}
+  />
+  <MediaText
+    title={data.headings.includes}
+    media={serviceDetail(entry)}
+    ratio={photos.length || data.detail ? 'square' : '4/3'}
+    points={data.includes}
+    reverse
+  >
+    {data.intro.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+  </MediaText>
+  <ServiceBlocks blocks={data.blocks} generated={data.generated} />
+  {photos.length > 1 && (
+    <Gallery title={data.headings.gallery} items={photos.length > 2 ? photos.slice(1) : photos} />
+  )}
+  {projects.length > 0 && (
+    <BeforeAfterShowcase
+      variant="full"
+      title="Antes y después"
+      intro="Ejemplo ilustrado, pendiente de sustituir por una obra real."
+      items={projects}
+    />
+  )}
+  <Process media={{ ...media, alt: '' }} title="Cómo trabajamos" steps={process} />
+  <Faq title={data.headings.faq} items={data.faqs} />
+  <Services tone="surface" variant="grid" columns={3} title="Otros servicios" items={others} />
+  <CtaBanner title={data.headings.cta} text={data.headings.ctaText} primary={primaryCta} />
+</BaseLayout>

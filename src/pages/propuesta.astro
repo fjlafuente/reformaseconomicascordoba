@@ -1,0 +1,139 @@
+---
+/** Catálogo interno: tema activo, gamas alternativas y variantes de componentes. Borrar al publicar. */
+import '@/styles/palettes.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Section from '@/components/ui/Section.astro';
+import Button from '@/components/ui/Button.astro';
+import RoomScene from '@/components/media/RoomScene.astro';
+import Services from '@/components/sections/Services.astro';
+import Prices from '@/components/sections/Prices.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import Projects from '@/components/sections/Projects.astro';
+import Features from '@/components/sections/Features.astro';
+import ImageCover from '@/components/sections/ImageCover.astro';
+import Gallery from '@/components/sections/Gallery.astro';
+import Heading from '@/components/ui/Heading.astro';
+import { fonts } from '@/config/fonts';
+import { palettes } from '@/config/palettes';
+import { getProjects, getServices } from '@/lib/content';
+import { savings } from '@/data/home';
+import type { Tone } from '@/lib/types';
+
+const services = await getServices();
+const projects = (await getProjects()).map((p) => ({
+  title: p.title,
+  meta: p.meta,
+  media: p.after,
+}));
+const tones: Tone[] = ['base', 'surface', 'soft', 'primary', 'deep'];
+const swatches = ['bg-primary', 'bg-accent', 'bg-deep', 'bg-soft', 'bg-surface'];
+---
+
+<BaseLayout title="Catálogo de diseño" noindex schema={false}>
+  <Hero
+    variant="simple"
+    title="Catálogo de diseño"
+    lead="Colores, tipografía y secciones de la web. La gama activa es Patio; las demás quedan como alternativa."
+  />
+  <Section space="none" class="pb-20">
+    <ul class="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+      {palettes.map((p) => (
+        <li data-palette={p.id} class="min-w-0">
+          <div class="rounded-media bg-bg border-line overflow-hidden border">
+            <div class="aspect-[4/3]">
+              <RoomScene room="cocina" />
+            </div>
+            <div class="flex h-6">
+              {swatches.map((s) => (
+                <span class:list={['flex-1', s]} />
+              ))}
+            </div>
+            <div class="text-ink p-6">
+              <h2 class="text-h3">{p.name}</h2>
+              <p class="text-muted mt-2">{p.description}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Section>
+  <Section
+    title="Tipografía"
+    intro="Las fuentes se cambian en src/config/fonts.ts y los tamaños en src/styles/theme.css."
+  >
+    <div class="space-y-6">
+      <Heading as="h3" size="display" title={fonts.title.name} />
+      <p class="text-lead">
+        {fonts.body.name} se usa en textos, botones y menús. Baños, cocinas y viviendas, 1.450 €.
+      </p>
+    </div>
+  </Section>
+  <Section
+    tone="surface"
+    title="Tonos de sección"
+    intro="Cualquier sección acepta estos cinco fondos con la prop tone. El contenido se adapta solo."
+  >
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {tones.map((t) => (
+        <div data-tone={t} class="rounded-card p-6">
+          <p class="font-display text-h3 font-bold">{t}</p>
+          <p class="text-muted mt-2 mb-5">Texto secundario</p>
+          <Button size="sm">Botón</Button>
+        </div>
+      ))}
+    </div>
+  </Section>
+  <ImageCover
+    variant="panel"
+    side="right"
+    media={{ type: 'scene', room: 'local', alt: 'Local comercial reformado' }}
+    title="Imagen limpia con panel"
+    intro="ImageCover con variant panel. La foto se ve entera y el texto la solapa por abajo."
+  />
+  <Gallery
+    title="Mosaico sin márgenes"
+    variant="mosaic"
+    items={services.map((s) => ({ media: s.media, caption: s.title }))}
+  />
+  <Services title="Servicios en cuadrícula" variant="grid" columns={4} items={services} />
+  <Features tone="soft" title="Ventajas en tarjetas" variant="cards" columns={3} items={savings} />
+  <Projects title="Galería de proyectos" columns={3} items={projects} />
+  <Prices
+    tone="surface"
+    title="Tabla de precios"
+    note="Importes de ejemplo. No se muestran en la web hasta tener tarifas reales."
+    items={[
+      { title: 'Baño', from: '0.000 €', includes: ['Demolición', 'Fontanería', 'Alicatado'] },
+      {
+        title: 'Cocina',
+        from: '0.000 €',
+        includes: ['Instalaciones', 'Revestimientos', 'Montaje'],
+        featured: true,
+      },
+      {
+        title: 'Vivienda',
+        from: '000 €',
+        unit: 'por m²',
+        includes: ['Instalaciones', 'Suelos', 'Pintura'],
+      },
+    ]}
+  />
+  <Testimonials
+    title="Opiniones"
+    sample
+    columns={2}
+    items={[
+      {
+        quote: 'Aquí irá la reseña de un cliente, con sus palabras y su permiso.',
+        name: 'Nombre del cliente',
+        detail: 'Reforma de baño',
+      },
+      {
+        quote: 'Dos o tres frases bastan si cuentan qué se hizo y cómo fue la obra.',
+        name: 'Nombre del cliente',
+        detail: 'Reforma de cocina',
+      },
+    ]}
+  />
+</BaseLayout>

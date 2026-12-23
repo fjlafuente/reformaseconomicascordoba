@@ -1,0 +1,84 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { SectionBackground, Tone } from '@/lib/types';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import GeneratedTag from '@/components/media/GeneratedTag.astro';
+import Container from './Container.astro';
+import Heading from './Heading.astro';
+
+/**
+ * Envoltorio de toda sección: fondo, aire, ancho y cabecera opcional.
+ * Con `media`, la imagen ocupa todo el ancho y el contenido va por encima.
+ */
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'>, SectionBackground {
+  tone?: Tone;
+  space?: 'none' | 'sm' | 'md' | 'lg';
+  /** full: el contenido llega a los bordes; la cabecera sigue alineada con el resto. */
+  width?: 'narrow' | 'default' | 'wide' | 'full';
+  title?: string;
+  intro?: string;
+  align?: 'left' | 'center' | 'split';
+}
+const {
+  media,
+  scrim = 'full',
+  height = 'auto',
+  tone = media ? 'deep' : 'base',
+  space = media ? 'lg' : 'md',
+  width = 'default',
+  title,
+  intro,
+  align = 'left',
+  class: className,
+  ...rest
+} = Astro.props;
+const spaces = { none: '', sm: 'py-10 md:py-14', md: 'py-16 md:py-24', lg: 'py-20 md:py-32' };
+const heights = {
+  auto: '',
+  tall: 'flex min-h-[80svh] flex-col justify-end',
+  screen: 'flex min-h-[calc(100svh-4.5rem)] flex-col justify-end',
+};
+// El velo usa el color de fondo del tono, así que el texto contrasta con cualquier foto
+const scrims = {
+  none: '',
+  full: 'bg-bg/80',
+  side: 'max-lg:bg-bg/80 lg:bg-linear-to-r lg:from-bg lg:from-30% lg:via-bg/80 lg:via-55% lg:to-bg/10',
+  bottom: 'bg-linear-to-t from-bg from-15% via-bg/80 via-60% to-bg/10',
+};
+---
+
+<section
+  data-tone={tone}
+  class:list={[
+    spaces[space],
+    heights[height],
+    media && 'relative isolate overflow-clip',
+    className,
+  ]}
+  {...rest}
+>
+  {media && (
+    <div class="absolute inset-0 -z-10 overflow-clip">
+      <div class="h-full" data-parallax>
+        <MediaFrame media={media} ratio="fill" rounded={false} sizes="100vw" tag={false} />
+      </div>
+      {scrim !== 'none' && <div class:list={['absolute inset-0', scrims[scrim]]} />}
+      <GeneratedTag media={media} />
+    </div>
+  )}
+  {width === 'full' ? (
+    <>
+      {title && (
+        <Container>
+          <Heading title={title} intro={intro} align={align} class="mb-10 md:mb-14" />
+        </Container>
+      )}
+      <slot />
+    </>
+  ) : (
+    <Container width={width}>
+      {title && <Heading title={title} intro={intro} align={align} class="mb-10 md:mb-14" />}
+      <slot />
+    </Container>
+  )}
+</section>

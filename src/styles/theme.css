@@ -1,0 +1,54 @@
+/*
+ * TEMA DE LA WEB
+ * Único archivo que hay que tocar para cambiar colores, tamaños de texto, esquinas o ritmo
+ * de las animaciones. Las familias tipográficas se eligen en src/config/fonts.ts.
+ * Ningún componente lleva colores escritos a mano: todos salen de aquí.
+ */
+
+/* 1. COLORES (gama Patio) */
+:root {
+  /* Marca */
+  --p-primary: #2747c7; /* añil: cabecera de portada, botones, iconos, enlaces */
+  --p-on-primary: #ffffff; /* texto sobre el añil */
+  --p-accent: #ffc23d; /* amarillo: botón de presupuesto y total */
+  --p-on-accent: #14204a; /* texto sobre el amarillo */
+  --p-deep: #14204a; /* azul noche: pie, secciones oscuras y velo sobre fotos */
+  --p-on-deep: #ffffff; /* texto sobre el azul noche */
+
+  /* Fondos */
+  --p-bg: #ffffff; /* fondo general */
+  --p-surface: #eff3fc; /* tarjetas y secciones claras */
+  --p-soft: #dbe4fd; /* secciones de color suave */
+
+  /* Texto y líneas */
+  --p-ink: #14204a; /* titulares y texto principal */
+  --p-muted: #525d82; /* texto secundario */
+  --p-line: #d3dbef; /* bordes y separadores */
+}
+
+@theme {
+  /* 2. TAMAÑOS DE TEXTO (mínimo en móvil, máximo en escritorio) */
+  --text-display: clamp(2.5rem, 1.1rem + 6vw, 6rem);
+  --text-display--line-height: 0.98;
+  --text-h1: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  --text-h1--line-height: 1;
+  --text-h2: clamp(1.9rem, 1.45rem + 1.9vw, 3rem);
+  --text-h2--line-height: 1.07;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-lead: clamp(1.075rem, 1rem + 0.35vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+
+  /* 3. ESQUINAS */
+  --radius-control: 0.75rem; /* botones y campos */
+  --radius-card: 1.25rem; /* tarjetas */
+  --radius-media: 1.75rem; /* imágenes */
+}
+
+/* 4. ANIMACIÓN */
+:root {
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --motion-duration: 800ms;
+  --motion-stagger: 70ms; /* retardo entre palabras */
+  --motion-distance: 2.5rem; /* recorrido de los bloques al aparecer */
+}

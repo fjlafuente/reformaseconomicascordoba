@@ -1,0 +1,15 @@
+---
+/** Parte un texto en palabras animables. El efecto lo decide `data-words` en el elemento padre. */
+interface Props {
+  text: string;
+}
+const words = Astro.props.text.split(/\s+/);
+---
+
+{words.map((word, i) => (
+  <Fragment>
+    <span class="word" style={`--i:${i};--n:${words.length}`}>
+      <span>{word}</span>
+    </span>{' '}
+  </Fragment>
+))}

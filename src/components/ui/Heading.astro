@@ -1,0 +1,47 @@
+---
+import Words from './Words.astro';
+
+interface Props {
+  title: string;
+  intro?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'display' | 'h1' | 'h2' | 'h3';
+  align?: 'left' | 'center' | 'split';
+  /** view: sube al entrar en pantalla. scroll: se enciende con el scroll. */
+  effect?: 'none' | 'view' | 'scroll';
+  class?: string;
+}
+const {
+  title,
+  intro,
+  as: Tag = 'h2',
+  size = Tag,
+  align = 'left',
+  effect = 'view',
+  class: className,
+} = Astro.props;
+const sizes = { display: 'text-display', h1: 'text-h1', h2: 'text-h2', h3: 'text-h3' };
+const aligns = {
+  left: size === 'display' ? 'max-w-5xl' : 'max-w-3xl',
+  center: 'mx-auto max-w-3xl text-center',
+  split: 'grid gap-4 md:grid-cols-2 md:items-end md:gap-12',
+};
+---
+
+<div class:list={[aligns[align], className]}>
+  <Tag class={sizes[size]} data-words={effect === 'none' ? undefined : effect}>
+    {effect === 'none' ? title : <Words text={title} />}
+  </Tag>
+  {intro && (
+    <p
+      class:list={[
+        'text-lead text-muted',
+        align !== 'split' && 'mt-4 max-w-2xl',
+        align === 'center' && 'mx-auto',
+      ]}
+      data-reveal
+    >
+      {intro}
+    </p>
+  )}
+</div>

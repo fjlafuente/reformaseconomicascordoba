@@ -1,0 +1,169 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Cta, Media, Tone } from '@/lib/types';
+import Container from '@/components/ui/Container.astro';
+import Words from '@/components/ui/Words.astro';
+import Button from '@/components/ui/Button.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import BeforeAfter from '@/components/media/BeforeAfter.astro';
+
+/** Cabecera de página. Slots: `top` (migas) y `media` (sustituye al visual). */
+interface Props {
+  variant?: 'split' | 'cover' | 'simple';
+  tone?: Tone;
+  title: string;
+  lead?: string;
+  primary?: Cta;
+  secondary?: Cta;
+  points?: string[];
+  media?: Media;
+  before?: Media;
+}
+const {
+  variant = 'split',
+  tone = 'primary',
+  title,
+  lead,
+  primary,
+  secondary,
+  points = [],
+  media,
+  before,
+} = Astro.props;
+
+const hasVisual = Boolean(media) || Astro.slots.has('media');
+// Sin nada que enseñar, cualquier variante se queda en texto
+const layout = hasVisual ? variant : 'simple';
+const hasBody = Boolean(lead || primary || secondary);
+// Palabras como «Impermeabilizaciones» no caben en un móvil al tamaño normal
+const longWord = title.split(' ').some((word) => word.length > 16);
+
+const containers = {
+  split:
+    'pt-9 md:pt-14 lg:flex lg:min-h-[min(46rem,calc(100svh-5rem))] lg:flex-col lg:justify-center lg:py-20',
+  cover: 'pt-[42svh] md:pt-80 lg:pt-96',
+  simple: 'py-12 md:py-20',
+};
+const texts = {
+  split: 'lg:w-[46%] lg:pr-6',
+  cover: 'rounded-media relative z-10 max-w-3xl p-6 sm:p-10 lg:p-12',
+  simple: '',
+};
+const inners = {
+  split: '',
+  cover: '',
+  simple: hasBody ? 'lg:grid lg:grid-cols-12 lg:items-end lg:gap-12' : '',
+};
+const visuals = {
+  split:
+    'relative -mx-5 mt-9 aspect-[4/3] sm:-mx-8 sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[48%] lg:m-0 lg:aspect-auto',
+  cover: 'absolute inset-x-0 top-0 bottom-20 lg:bottom-24',
+  simple: '',
+};
+const pointLists = {
+  split: 'py-7 lg:w-[46%] lg:pt-9 lg:pb-0',
+  cover: 'pt-7',
+  simple: 'pt-9',
+};
+---
+
+<section data-tone={layout === 'cover' ? 'base' : tone} class="relative">
+  <Container class={containers[layout]}>
+    <div class={texts[layout]} data-tone={layout === 'cover' ? tone : undefined}>
+      {Astro.slots.has('top') && (
+        <div class="mb-6 md:mb-8">
+          <slot name="top" />
+        </div>
+      )}
+      <div class={inners[layout]}>
+        <h1
+          class:list={[
+            'text-h1 min-w-0',
+            longWord && 'max-sm:text-[min(2.5rem,9vw)]',
+            layout === 'simple' && hasBody && 'lg:col-span-7',
+          ]}
+          data-words="load"
+        >
+          <Words text={title} />
+        </h1>
+        {hasBody && (
+          <div
+            class:list={[
+              'min-w-0',
+              layout === 'simple' ? 'mt-5 lg:col-span-5 lg:mt-0' : 'mt-5 md:mt-6',
+            ]}
+          >
+            {lead && <p class="text-lead text-muted max-w-xl">{lead}</p>}
+            {(primary || secondary) && (
+              <div class="mt-7 flex flex-wrap gap-3 md:mt-8">
+                {primary && (
+                  <Button
+                    href={primary.href}
+                    icon={primary.icon}
+                    variant="accent"
+                    size="lg"
+                    class="max-sm:min-h-12 max-sm:px-5 max-sm:text-base"
+                  >
+                    {primary.label}
+                  </Button>
+                )}
+                {secondary && (
+                  <Button
+                    href={secondary.href}
+                    icon={secondary.icon}
+                    iconPosition="start"
+                    variant="outline"
+                    size="lg"
+                    class="max-sm:min-h-12 max-sm:px-4 max-sm:text-base"
+                  >
+                    {secondary.label}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      {layout === 'cover' && points.length > 0 && (
+        <ul class:list={['flex flex-wrap gap-x-6 gap-y-2 font-medium', pointLists[layout]]}>
+          {points.map((point) => (
+            <li class="flex items-center gap-2">
+              <Icon name="ph:check-bold" class="size-4 shrink-0" aria-hidden="true" />
+              {point}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    {layout !== 'simple' && (
+      <div class={visuals[layout]}>
+        <div class="absolute inset-0 overflow-hidden">
+          <slot name="media">
+            {media && before && (
+              <BeforeAfter
+                rounded={false}
+                wipe="load"
+                before={before}
+                after={media}
+                ratio="fill"
+                label={title}
+                class="h-full"
+              />
+            )}
+            {media && !before && <MediaFrame media={media} ratio="fill" rounded={false} priority />}
+          </slot>
+        </div>
+      </div>
+    )}
+    {layout !== 'cover' && points.length > 0 && (
+      <ul class:list={['flex flex-wrap gap-x-6 gap-y-2 font-medium', pointLists[layout]]}>
+        {points.map((point) => (
+          <li class="flex items-center gap-2">
+            <Icon name="ph:check-bold" class="size-4 shrink-0" aria-hidden="true" />
+            {point}
+          </li>
+        ))}
+      </ul>
+    )}
+  </Container>
+</section>

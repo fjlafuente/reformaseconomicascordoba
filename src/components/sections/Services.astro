@@ -1,0 +1,119 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Media } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import { cardTone, stretchedLink, type SectionBase } from './types';
+
+interface Props extends SectionBase {
+  items: { title: string; summary: string; href: string; media: Media; price?: string }[];
+  variant?: 'mosaic' | 'grid' | 'list';
+  /** Solo para `grid`. */
+  columns?: 2 | 3 | 4;
+}
+const { items, variant = 'mosaic', columns = 3, ...section } = Astro.props;
+const ItemTitle = section.title ? 'h3' : 'h2';
+
+// Reparto sobre 12 columnas: en todos los casos los bordes inferiores coinciden
+const small = 'lg:col-span-3';
+const third = 'lg:col-span-4';
+const mosaics: Record<number, string[]> = {
+  3: ['lg:col-span-7 lg:row-span-2', 'lg:col-span-5', 'lg:col-span-5'],
+  4: ['lg:col-span-6 lg:row-span-2', 'lg:col-span-6', small, small],
+  5: ['lg:col-span-6 lg:row-span-2', small, small, small, small],
+  6: ['lg:col-span-8 lg:row-span-2', third, third, third, third, third],
+};
+const spans = variant === 'mosaic' ? mosaics[items.length] : undefined;
+const grids = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+};
+const tone = cardTone(section.tone);
+const leadTone = section.tone === 'soft' ? 'base' : 'soft';
+---
+
+<Section {...section}>
+  {variant === 'list' ? (
+    <ul class="border-line border-t">
+      {items.map((item) => (
+        <li
+          data-reveal
+          class="group border-line relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-5 border-b py-5 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-8 sm:py-6"
+        >
+          <MediaFrame media={item.media} ratio="4/3" />
+          <div class="min-w-0 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-8">
+            <ItemTitle class="text-h3">
+              <a
+                href={item.href}
+                class:list={['underline-offset-4 group-hover:underline', stretchedLink]}
+              >
+                {item.title}
+              </a>
+            </ItemTitle>
+            <div class="mt-1.5 md:mt-0">
+              <p class="text-muted">{item.summary}</p>
+              {item.price && <p class="mt-1.5 font-semibold">{item.price}</p>}
+            </div>
+          </div>
+          <Icon
+            name="ph:arrow-right"
+            class="text-primary hidden size-6 transition-transform group-hover:translate-x-1 sm:block"
+            aria-hidden="true"
+          />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class:list={['grid gap-5', spans ? 'md:grid-cols-2 lg:grid-cols-12' : grids[columns]]}>
+      {items.map((item, i) => {
+        const isLead = Boolean(spans) && i === 0;
+        const isWide = Boolean(spans) && items.length === 4 && i === 1;
+        const fillsRow = Boolean(spans) && i === items.length - 1 && items.length % 2 === 0;
+        return (
+          <li
+            data-reveal
+            data-tone={isLead ? leadTone : tone}
+            class:list={[
+              'group rounded-card relative flex min-w-0 flex-col overflow-hidden',
+              spans?.[i],
+              isLead && 'md:max-lg:col-span-2',
+              fillsRow && 'md:max-lg:col-span-2',
+              isWide && 'lg:flex-row',
+            ]}
+          >
+            <div
+              class:list={[
+                'relative flex-1',
+                isLead ? 'min-h-60 md:min-h-80' : 'min-h-48',
+                isWide && 'lg:min-h-60',
+              ]}
+            >
+              <div class="absolute inset-0">
+                <MediaFrame media={item.media} ratio="fill" rounded={false} />
+              </div>
+            </div>
+            <div
+              class:list={[
+                'min-w-0',
+                isLead ? 'p-6 md:p-8' : 'p-6',
+                isWide && 'lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:p-7',
+              ]}
+            >
+              <ItemTitle class={isLead ? 'text-h2' : 'text-h3'}>
+                <a
+                  href={item.href}
+                  class:list={['underline-offset-4 group-hover:underline', stretchedLink]}
+                >
+                  {item.title}
+                </a>
+              </ItemTitle>
+              <p class:list={['text-muted mt-2', isLead && 'text-lead max-w-xl']}>{item.summary}</p>
+              {item.price && <p class="mt-3 font-semibold">{item.price}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+</Section>

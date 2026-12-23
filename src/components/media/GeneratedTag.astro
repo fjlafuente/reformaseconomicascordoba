@@ -1,0 +1,15 @@
+---
+import type { Media } from '@/lib/types';
+
+/** Rótulo de las imágenes generadas. No sale si la imagen es decorativa (`alt` vacío). */
+interface Props {
+  media?: Media;
+}
+const { media } = Astro.props;
+---
+
+{media?.type === 'image' && media.generated && media.alt && (
+  <p class="bg-bg/90 text-ink absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-medium">
+    Imagen orientativa
+  </p>
+)}

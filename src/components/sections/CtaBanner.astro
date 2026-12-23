@@ -1,0 +1,91 @@
+---
+import type { Cta, Media } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Button from '@/components/ui/Button.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import type { SectionBase } from './types';
+
+interface Props extends SectionBase {
+  text?: string;
+  primary: Cta;
+  secondary?: Cta;
+  media?: Media;
+}
+const {
+  tone = 'primary',
+  space = 'md',
+  id,
+  title,
+  intro,
+  align,
+  text = intro,
+  primary,
+  secondary,
+  media,
+} = Astro.props;
+const centered = align === 'center' && !media;
+const strong = tone === 'primary' || tone === 'deep';
+// En móvil la imagen anula el aire inferior de la sección para llegar al borde
+const bleeds = {
+  none: '',
+  sm: '-mb-10 md:-mb-14',
+  md: '-mb-16 md:-mb-24',
+  lg: '-mb-20 md:-mb-32',
+};
+const layout = media
+  ? 'lg:flex lg:min-h-72 lg:w-1/2 lg:flex-col lg:justify-center lg:pr-12'
+  : centered
+    ? 'text-center'
+    : 'lg:flex lg:items-end lg:justify-between lg:gap-12';
+---
+
+<Section tone={tone} space={space} id={id} class="relative">
+  <div class={layout}>
+    <div class="min-w-0">
+      {title && <Heading title={title} intro={text} align={centered ? 'center' : 'left'} />}
+      {!title && text && <p class="text-lead text-muted">{text}</p>}
+    </div>
+    <div
+      class:list={[
+        'mt-8 flex flex-wrap gap-3',
+        centered && 'justify-center',
+        !media && !centered && 'lg:mt-0 lg:shrink-0',
+      ]}
+    >
+      <Button
+        href={primary.href}
+        icon={primary.icon}
+        variant={strong ? 'accent' : 'primary'}
+        size="lg"
+      >
+        {primary.label}
+      </Button>
+      {secondary && (
+        <Button
+          href={secondary.href}
+          icon={secondary.icon}
+          iconPosition="start"
+          variant="outline"
+          size="lg"
+        >
+          {secondary.label}
+        </Button>
+      )}
+    </div>
+  </div>
+  {media && (
+    <div
+      class:list={[
+        'relative -mx-5 mt-10 aspect-[16/9] sm:-mx-8 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:m-0 lg:aspect-auto',
+        bleeds[space],
+      ]}
+    >
+      <div class="absolute inset-0 overflow-clip">
+        <div class="h-full" data-parallax>
+          <MediaFrame media={media} ratio="fill" rounded={false} />
+        </div>
+      </div>
+    </div>
+  )}
+</Section>

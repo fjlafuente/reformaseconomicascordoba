@@ -1,0 +1,22 @@
+---
+interface Props {
+  variant?: 'soft' | 'accent' | 'outline';
+  class?: string;
+}
+const { variant = 'soft', class: className } = Astro.props;
+const variants = {
+  soft: 'bg-soft text-ink',
+  accent: 'bg-accent text-on-accent',
+  outline: 'border border-line text-muted',
+};
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium',
+    variants[variant],
+    className,
+  ]}
+>
+  <slot />
+</span>

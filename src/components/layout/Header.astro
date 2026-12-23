@@ -1,0 +1,239 @@
+---
+import { Icon } from 'astro-icon/components';
+import { mainNav, primaryCta, type NavItem } from '@/config/navigation';
+import { site } from '@/config/site';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import { getServices } from '@/lib/content';
+import Logo from './Logo.astro';
+import ServicesMenu from './ServicesMenu.astro';
+
+interface Props {
+  nav?: NavItem[];
+  cta?: NavItem;
+}
+const { nav = mainNav, cta = primaryCta } = Astro.props;
+const services = await getServices();
+
+/** "page" en la propia página, "true" en sus páginas hijas. Las anclas no se marcan. */
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href: string) => {
+  if (href.includes('#')) return undefined;
+  if (href === path) return 'page' as const;
+  return href !== '/' && path.startsWith(href) ? ('true' as const) : undefined;
+};
+---
+
+<header data-tone="base" class="border-line sticky top-0 z-40 border-b">
+  {/* Cenefa de azulejo */}
+  <span
+    class="absolute inset-x-0 top-0 h-1 bg-[repeating-linear-gradient(90deg,var(--c-primary)_0_1.5rem,var(--c-accent)_1.5rem_2rem,var(--c-deep)_2rem_2.5rem)]"
+    aria-hidden="true"
+  ></span>
+  <Container class="flex h-18 items-center justify-between gap-4 lg:h-20">
+    <Logo />
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="bg-surface flex items-center gap-1 rounded-full p-1">
+        {nav.map(({ label, href, menu }) => (
+          <li>
+            {menu === 'services' ? (
+              <details data-menu data-hover class="group">
+                <summary
+                  data-current={current(href)}
+                  class="hover:bg-bg group-open:bg-deep group-open:text-on-deep data-[current]:bg-primary data-[current]:text-on-primary flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 font-medium whitespace-nowrap transition-colors xl:px-4 [&::-webkit-details-marker]:hidden"
+                >
+                  {label}
+                  <Icon
+                    name="ph:caret-down-bold"
+                    class="size-3.5 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div data-scrim class="bg-deep/45 absolute inset-x-0 top-full h-dvh" />
+                <div
+                  data-menu-panel
+                  class="bg-bg rounded-b-media absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto shadow-2xl"
+                >
+                  <Container class="py-7">
+                    <ServicesMenu
+                      items={services}
+                      all={{ label: 'Ver todos los servicios', href }}
+                      cta={cta}
+                      current={path}
+                    />
+                  </Container>
+                </div>
+              </details>
+            ) : (
+              <a
+                href={href}
+                aria-current={current(href)}
+                class="hover:bg-bg aria-[current]:bg-primary aria-[current]:text-on-primary flex min-h-11 items-center rounded-full px-3 font-medium whitespace-nowrap transition-colors xl:px-4"
+              >
+                {label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={site.phoneHref}
+        aria-label={`Llamar al ${site.phone}`}
+        class="text-ink hover:bg-soft hidden min-h-11 min-w-11 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors md:inline-flex xl:pr-3"
+      >
+        <span class="bg-soft text-primary grid size-10 shrink-0 place-items-center rounded-full">
+          <Icon name="ph:phone" class="size-5" aria-hidden="true" />
+        </span>
+        <span class="hidden xl:inline">{site.phone}</span>
+      </a>
+      <div class="hidden md:block">
+        <Button href={cta.href} variant="accent" size="sm" class="rounded-full whitespace-nowrap">
+          {cta.label}
+        </Button>
+      </div>
+
+      <details data-menu class="group lg:hidden">
+        <summary class="bg-deep text-on-deep flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-full px-4 font-semibold [&::-webkit-details-marker]:hidden">
+          Menú
+          <Icon name="ph:list" class="size-5 group-open:hidden" aria-hidden="true" />
+          <Icon name="ph:x" class="hidden size-5 group-open:block" aria-hidden="true" />
+        </summary>
+        <div
+          data-menu-panel
+          class="bg-bg rounded-b-media absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto shadow-2xl"
+        >
+          <Container class="pt-2 pb-28 md:pb-8">
+            <nav aria-label="Menú móvil">
+              <ul class="divide-line divide-y">
+                {nav.map(({ label, href, menu }, i) => (
+                  <li data-menu-item style={`--i:${i}`}>
+                    {menu === 'services' ? (
+                      <details open class="group/sub">
+                        <summary class="font-display text-h3 flex min-h-14 cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">
+                          {label}
+                          <span class="bg-soft text-primary grid size-9 place-items-center rounded-full">
+                            <Icon
+                              name="ph:caret-down-bold"
+                              class="size-4 transition-transform group-open/sub:rotate-180"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </summary>
+                        <ul class="grid gap-2 pb-4 sm:grid-cols-2">
+                          {services.map((service) => (
+                            <li>
+                              <a
+                                href={service.href}
+                                aria-current={service.href === path ? 'page' : undefined}
+                                class="bg-surface aria-[current]:bg-soft rounded-card flex items-center gap-4 p-2 font-semibold"
+                              >
+                                <span class="rounded-b-control w-12 shrink-0 overflow-clip rounded-t-[3rem]">
+                                  <MediaFrame
+                                    media={{ ...service.media, alt: '' }}
+                                    ratio="3/4"
+                                    rounded={false}
+                                    sizes="48px"
+                                    tag={false}
+                                  />
+                                </span>
+                                <span class="min-w-0">{service.title}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        <a
+                          href={href}
+                          class="text-primary mb-3 flex min-h-11 items-center gap-2 font-semibold"
+                        >
+                          Ver todos los servicios
+                          <Icon name="ph:arrow-right" class="size-5" aria-hidden="true" />
+                        </a>
+                      </details>
+                    ) : (
+                      <a
+                        href={href}
+                        aria-current={current(href)}
+                        class="font-display text-h3 aria-[current]:text-primary flex min-h-14 items-center font-bold decoration-2 underline-offset-8 aria-[current]:underline"
+                      >
+                        {label}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div class="mt-5 md:hidden">
+              <Button href={cta.href} variant="accent" full>
+                {cta.label}
+              </Button>
+            </div>
+          </Container>
+        </div>
+      </details>
+    </div>
+  </Container>
+</header>
+
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('[data-menu]');
+  const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  menus.forEach((menu) => {
+    const summary = menu.querySelector('summary');
+    let timer = 0;
+    let openedByHover = false;
+
+    menu.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (target.closest('a, [data-scrim]')) menu.open = false;
+    });
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      summary?.focus();
+    });
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !menu.contains(next)) menu.open = false;
+    });
+
+    if (!menu.hasAttribute('data-hover')) return;
+
+    // Con ratón se abre al pasar por encima; el clic posterior no debe cerrarlo
+    summary?.addEventListener('click', (event) => {
+      if (!openedByHover) return;
+      openedByHover = false;
+      event.preventDefault();
+    });
+    const enter = () => {
+      if (!hover.matches) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (menu.open) return;
+        openedByHover = true;
+        menu.open = true;
+      }, 100);
+    };
+    const leave = () => {
+      if (!hover.matches) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        openedByHover = false;
+        menu.open = false;
+      }, 220);
+    };
+    summary?.addEventListener('pointerenter', enter);
+    summary?.addEventListener('pointerleave', leave);
+    const panel = menu.querySelector('[data-menu-panel]');
+    panel?.addEventListener('pointerenter', () => clearTimeout(timer));
+    panel?.addEventListener('pointerleave', leave);
+  });
+</script>

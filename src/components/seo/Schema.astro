@@ -1,0 +1,77 @@
+---
+/**
+ * Un único bloque JSON-LD por URL: negocio, web y página, más lo propio de cada una.
+ * Lo monta `BaseLayout`; las páginas solo pasan datos con su prop `schema`.
+ */
+import { getServices } from '@/lib/content';
+import {
+  breadcrumbNode,
+  businessNode,
+  faqNode,
+  ids,
+  imageObject,
+  itemListNode,
+  serviceNode,
+  websiteNode,
+  type Node,
+  type PageSchema,
+} from '@/lib/schema';
+
+interface Props extends PageSchema {
+  url: URL;
+  title: string;
+  description: string;
+}
+const {
+  url,
+  title,
+  description,
+  type = 'WebPage',
+  breadcrumbs,
+  faqs,
+  service,
+  list,
+  image,
+  photos,
+} = Astro.props;
+const base = Astro.site!;
+const id = ids(base);
+const ref = (hash: string) => ({ '@id': `${url.href}${hash}` });
+
+const page: Node = {
+  '@type': type,
+  '@id': `${url.href}#pagina`,
+  url: url.href,
+  name: title,
+  description,
+  inLanguage: 'es-ES',
+  isPartOf: { '@id': id.website },
+  about: { '@id': id.business },
+};
+const nodes: Node[] = [businessNode(base, await getServices()), websiteNode(base), page];
+
+if (image) page.primaryImageOfPage = await imageObject(image, base);
+if (photos?.length) page.image = await Promise.all(photos.map((p) => imageObject(p, base)));
+if (breadcrumbs) {
+  page.breadcrumb = ref('#migas');
+  nodes.push(breadcrumbNode(`${url.href}#migas`, breadcrumbs, url.href, base));
+}
+if (service) {
+  page.mainEntity = { '@id': id.service(url.pathname) };
+  nodes.push(serviceNode(service, url.pathname, base));
+}
+if (list) {
+  page.mainEntity = ref('#listado');
+  nodes.push(itemListNode(`${url.href}#listado`, list, base));
+}
+if (faqs?.length) {
+  nodes.push({ ...faqNode(`${url.href}#preguntas`, faqs), isPartOf: ref('#pagina') });
+}
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(
+  /</g,
+  '\\u003c',
+);
+---
+
+<script is:inline type="application/ld+json" set:html={jsonLd} />

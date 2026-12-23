@@ -1,0 +1,109 @@
+---
+import type { Media } from '@/lib/types';
+import Container from '@/components/ui/Container.astro';
+import Section from '@/components/ui/Section.astro';
+import Button from '@/components/ui/Button.astro';
+import BeforeAfter from '@/components/media/BeforeAfter.astro';
+import type { SectionBase } from './types';
+
+interface Props extends SectionBase {
+  items: {
+    title: string;
+    meta?: string[];
+    text?: string;
+    before: Media;
+    after: Media;
+    href?: string;
+  }[];
+  /** full: comparador a ancho completo con el texto en un panel que lo solapa. */
+  variant?: 'feature' | 'grid' | 'full';
+}
+const { items, variant = 'feature', ...section } = Astro.props;
+const ItemTitle = section.title ? 'h3' : 'h2';
+const feature = variant === 'feature';
+---
+
+{variant === 'full' ? (
+  <Section {...section} width="full">
+    <div class="space-y-16 md:space-y-24">
+      {items.map((item, i) => (
+        <article>
+          <div class="h-[60svh] lg:h-[82svh]">
+            <BeforeAfter
+              before={item.before}
+              after={item.after}
+              ratio="fill"
+              rounded={false}
+              label={item.title}
+            />
+          </div>
+          <Container class="pointer-events-none relative z-10 -mt-12 lg:-mt-28">
+            <div
+              data-tone="primary"
+              class:list={[
+                'rounded-media pointer-events-auto max-w-2xl p-6 sm:p-9',
+                i % 2 === 1 && 'lg:ml-auto',
+              ]}
+            >
+              <ItemTitle class="text-h2">{item.title}</ItemTitle>
+              {item.meta && item.meta.length > 0 && (
+                <p class="mt-2 font-medium">{item.meta.join(', ')}</p>
+              )}
+              {item.text && <p class="text-muted mt-3">{item.text}</p>}
+              {item.href && (
+                <Button href={item.href} variant="accent" icon="ph:arrow-right" class="mt-6">
+                  Ver proyecto<span class="sr-only">: {item.title}</span>
+                </Button>
+              )}
+            </div>
+          </Container>
+        </article>
+      ))}
+    </div>
+  </Section>
+) : (
+  <Section {...section}>
+    <div class={feature ? 'space-y-16 md:space-y-24' : 'grid gap-x-6 gap-y-12 md:grid-cols-2'}>
+      {items.map((item, i) => (
+        <article
+          class:list={['min-w-0', feature && 'grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12']}
+        >
+          <div
+            class:list={[
+              'min-w-0',
+              feature && 'lg:col-span-8',
+              feature && i % 2 === 1 && 'lg:order-last',
+            ]}
+          >
+            <BeforeAfter
+              before={item.before}
+              after={item.after}
+              ratio={feature ? '3/2' : '4/3'}
+              label={item.title}
+            />
+          </div>
+          <div class:list={['min-w-0', feature ? 'lg:col-span-4' : 'mt-5']}>
+            <ItemTitle class={feature ? 'text-h2' : 'text-h3'}>{item.title}</ItemTitle>
+            {item.text && <p class="text-muted mt-3">{item.text}</p>}
+            {item.meta &&
+              item.meta.length > 0 &&
+              (feature ? (
+                <ul class="border-line mt-6 border-b">
+                  {item.meta.map((fact) => (
+                    <li class="border-line border-t py-3 font-medium">{fact}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="mt-2 font-medium">{item.meta.join(', ')}</p>
+              ))}
+            {item.href && (
+              <Button href={item.href} variant="outline" icon="ph:arrow-right" class="mt-6">
+                Ver proyecto<span class="sr-only">: {item.title}</span>
+              </Button>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </Section>
+)}

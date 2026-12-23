@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Hero from '@/components/sections/Hero.astro';
+import ContactForm from '@/components/sections/ContactForm.astro';
+import Faq from '@/components/sections/Faq.astro';
+import { getServices } from '@/lib/content';
+import { faqs } from '@/data/home';
+import { site } from '@/config/site';
+
+const services = await getServices();
+const breadcrumbs = [{ label: 'Inicio', href: '/' }, { label: 'Contacto' }];
+---
+
+<BaseLayout
+  title="Pedir presupuesto de reforma en Córdoba"
+  description="Cuéntanos qué quieres reformar en Córdoba y te preparamos un presupuesto desglosado por partidas."
+  schema={{ type: 'ContactPage', breadcrumbs }}
+>
+  <Hero
+    variant="simple"
+    tone="soft"
+    title="Pide tu presupuesto"
+    lead="Cuéntanos qué quieres reformar. Con las medidas aproximadas y un par de fotos podemos orientarte antes de la visita."
+  >
+    <Breadcrumbs slot="top" items={breadcrumbs} />
+  </Hero>
+  <ContactForm
+    services={services.map((s) => s.title)}
+    phone={{ label: 'Llamar', href: site.phoneHref, icon: 'ph:phone' }}
+    whatsapp={{ label: 'WhatsApp', href: site.whatsappHref, icon: 'ph:whatsapp-logo' }}
+    details={[
+      { icon: 'ph:phone', label: 'Teléfono', value: site.phone, href: site.phoneHref },
+      { icon: 'ph:envelope', label: 'Correo', value: site.email, href: `mailto:${site.email}` },
+      { icon: 'ph:clock', label: 'Horario', value: site.hours },
+      { icon: 'ph:map-pin', label: 'Zona', value: site.area },
+    ]}
+  />
+  <Faq tone="surface" title="Preguntas frecuentes" items={faqs} />
+</BaseLayout>

@@ -1,0 +1,138 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Cta } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import Field from '@/components/ui/Field.astro';
+import Button from '@/components/ui/Button.astro';
+import { cardTone, strongTone, type SectionBase } from './types';
+
+/** Sin `action` el formulario no envía nada: valida y avisa de que aún no está conectado. */
+interface Props extends SectionBase {
+  services: string[];
+  action?: string;
+  submitLabel?: string;
+  note?: string;
+  phone?: Cta;
+  whatsapp?: Cta;
+  details?: { icon: string; label: string; value: string; href?: string }[];
+}
+const {
+  services,
+  action,
+  submitLabel = 'Pedir presupuesto',
+  note,
+  phone,
+  whatsapp,
+  details = [],
+  ...section
+} = Astro.props;
+const hasAside = Boolean(phone || whatsapp || details.length);
+---
+
+<Section {...section}>
+  <div
+    class:list={['rounded-media grid overflow-hidden', hasAside ? 'lg:grid-cols-12' : 'max-w-3xl']}
+  >
+    {/* method="post" también sin action: así los datos nunca acaban en la URL */}
+    <form
+      method="post"
+      action={action}
+      data-unconnected={action ? undefined : ''}
+      data-tone={cardTone(section.tone)}
+      class:list={['min-w-0 space-y-5 p-5 sm:p-9 lg:p-12', hasAside && 'lg:col-span-7']}
+    >
+      <div class="grid gap-5 sm:grid-cols-2 [&>*]:min-w-0">
+        <Field id="nombre" label="Nombre" required autocomplete="name" />
+        <Field id="telefono" label="Teléfono" type="tel" required autocomplete="tel" />
+      </div>
+      <Field id="email" label="Correo electrónico" type="email" autocomplete="email" />
+      {services.length > 0 && (
+        <Field id="servicio" label="Qué quieres reformar" type="select" options={services} />
+      )}
+      <Field id="mensaje" label="Cuéntanos tu reforma" type="textarea" />
+      {note && <p class="text-muted text-sm">{note}</p>}
+      <Button type="submit" size="lg" class="max-sm:w-full">
+        {submitLabel}
+      </Button>
+      {!action && (
+        <>
+          <div role="status" />
+          <template>
+            <p class="rounded-control bg-soft text-ink px-4 py-3 font-medium">
+              El formulario aún no está conectado. Llámanos o escríbenos mientras tanto.
+            </p>
+          </template>
+        </>
+      )}
+    </form>
+    {hasAside && (
+      <div
+        data-tone={strongTone(section.tone)}
+        class="flex min-w-0 flex-col justify-between gap-10 p-6 sm:p-9 lg:col-span-5 lg:p-12"
+      >
+        {details.length > 0 && (
+          <dl class="space-y-7">
+            {details.map((item) => (
+              <div class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4">
+                <dt class="text-muted col-start-2">{item.label}</dt>
+                <dd class="font-display col-start-2 text-xl font-semibold wrap-anywhere">
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      class="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                    >
+                      {item.value}
+                    </a>
+                  ) : (
+                    item.value
+                  )}
+                </dd>
+                <dd class="col-start-1 row-span-2 row-start-1" aria-hidden="true">
+                  <Icon name={item.icon} class="size-7" />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {(phone || whatsapp) && (
+          <div class="flex flex-wrap gap-3">
+            {phone && (
+              <Button
+                href={phone.href}
+                icon={phone.icon}
+                iconPosition="start"
+                variant="accent"
+                size="lg"
+              >
+                {phone.label}
+              </Button>
+            )}
+            {whatsapp && (
+              <Button
+                href={whatsapp.href}
+                icon={whatsapp.icon}
+                iconPosition="start"
+                variant="outline"
+                size="lg"
+              >
+                {whatsapp.label}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</Section>
+
+<script>
+  // El evento submit solo llega si la validación nativa ha pasado
+  document.querySelectorAll<HTMLFormElement>('form[data-unconnected]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const status = form.querySelector('[role="status"]');
+      const message = form.querySelector('template');
+      if (status && message) status.replaceChildren(message.content.cloneNode(true));
+    });
+  });
+</script>

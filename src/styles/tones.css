@@ -1,0 +1,54 @@
+/*
+ * TONOS DE SECCIÓN
+ * Los componentes usan solo tokens semánticos --c-*. Un contenedor con data-tone los
+ * redefine para todo lo que lleva dentro, así que un botón o una tarjeta se adaptan
+ * solos al fondo donde se colocan.
+ */
+:root,
+[data-palette],
+[data-tone='base'],
+[data-tone='surface'],
+[data-tone='soft'] {
+  --c-bg: var(--p-bg);
+  --c-surface: var(--p-surface);
+  --c-ink: var(--p-ink);
+  --c-muted: var(--p-muted);
+  --c-line: var(--p-line);
+  --c-primary: var(--p-primary);
+  --c-on-primary: var(--p-on-primary);
+  --c-soft: var(--p-soft);
+  --c-accent: var(--p-accent);
+  --c-on-accent: var(--p-on-accent);
+  --c-deep: var(--p-deep);
+  --c-on-deep: var(--p-on-deep);
+}
+[data-tone='surface'] {
+  --c-bg: var(--p-surface);
+  --c-surface: var(--p-bg);
+}
+[data-tone='soft'] {
+  --c-bg: var(--p-soft);
+  --c-surface: var(--p-bg);
+  --c-muted: color-mix(in oklab, var(--p-ink) 82%, var(--p-soft));
+  --c-line: color-mix(in oklab, var(--p-ink) 18%, var(--p-soft));
+}
+[data-tone='primary'] {
+  --c-bg: var(--p-primary);
+  --c-surface: color-mix(in oklab, var(--p-primary) 86%, black);
+  --c-ink: var(--p-on-primary);
+  --c-muted: color-mix(in oklab, var(--p-on-primary) 88%, var(--p-primary));
+  --c-line: color-mix(in oklab, var(--p-on-primary) 28%, var(--p-primary));
+  --c-primary: var(--p-on-primary);
+  --c-on-primary: var(--p-primary);
+  --c-soft: color-mix(in oklab, var(--p-on-primary) 14%, var(--p-primary));
+}
+[data-tone='deep'] {
+  --c-bg: var(--p-deep);
+  --c-surface: color-mix(in oklab, var(--p-on-deep) 8%, var(--p-deep));
+  --c-ink: var(--p-on-deep);
+  --c-muted: color-mix(in oklab, var(--p-on-deep) 78%, var(--p-deep));
+  --c-line: color-mix(in oklab, var(--p-on-deep) 22%, var(--p-deep));
+  --c-primary: var(--p-on-deep);
+  --c-on-primary: var(--p-deep);
+  --c-soft: color-mix(in oklab, var(--p-on-deep) 14%, var(--p-deep));
+}

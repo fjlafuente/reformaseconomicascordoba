@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Tone } from '@/lib/types';
+import MediaText from './MediaText.astro';
+import Options from './Options.astro';
+import Bento from './Bento.astro';
+import Process from './Process.astro';
+import PriceFactors from './PriceFactors.astro';
+
+/** Pinta los apartados (`blocks`) de un servicio y alterna fondos y lados. */
+interface Props {
+  blocks: CollectionEntry<'servicios'>['data']['blocks'];
+  generated?: boolean;
+}
+const { blocks, generated = false } = Astro.props;
+const tones: Tone[] = ['surface', 'base', 'soft', 'base'];
+let splits = 0;
+const rows = blocks.map((block, i) => ({
+  block,
+  tone: tones[i % tones.length],
+  reverse: block.type === 'split' && splits++ % 2 === 1,
+}));
+---
+
+{rows.map(({ block, tone, reverse }) => {
+  const head = { id: block.id, title: block.title, intro: block.intro };
+  if (block.type === 'split')
+    return (
+      <MediaText
+        {...head}
+        tone={tone}
+        reverse={reverse}
+        media={{ type: 'image', src: block.image, alt: block.alt, generated }}
+        ratio="square"
+        points={block.points}
+        cta={block.link}
+      >
+        {block.paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </MediaText>
+    );
+  if (block.type === 'options')
+    return <Options {...head} tone={tone} items={block.items} cta={block.link} />;
+  if (block.type === 'bento')
+    return (
+      <Bento
+        {...head}
+        tone={tone}
+        items={block.items}
+        image={block.image}
+        alt={block.alt}
+        cta={block.link}
+      />
+    );
+  if (block.type === 'steps') return <Process {...head} tone={tone} steps={block.steps} />;
+  return (
+    <PriceFactors
+      {...head}
+      items={block.items}
+      tipsTitle={block.tipsTitle}
+      tips={block.tips}
+      cta={block.link}
+    />
+  );
+})}

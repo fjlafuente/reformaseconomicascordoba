@@ -1,0 +1,37 @@
+---
+import type { Media } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import { stretchedLink, type SectionBase } from './types';
+
+interface Props extends SectionBase {
+  items: { title: string; meta?: string[]; media: Media; href?: string }[];
+  columns?: 2 | 3;
+}
+const { items, columns = 3, ...section } = Astro.props;
+const ItemTitle = section.title ? 'h3' : 'h2';
+const grids = { 2: 'md:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3' };
+---
+
+<Section {...section}>
+  <ul class:list={['grid gap-x-6 gap-y-10', grids[columns]]}>
+    {items.map((item) => (
+      <li class="group relative min-w-0" data-reveal>
+        <MediaFrame media={item.media} ratio={columns === 2 ? '3/2' : '4/3'} rounded />
+        <ItemTitle class="text-h3 mt-4">
+          {item.href ? (
+            <a
+              href={item.href}
+              class:list={['underline-offset-4 group-hover:underline', stretchedLink]}
+            >
+              {item.title}
+            </a>
+          ) : (
+            item.title
+          )}
+        </ItemTitle>
+        {item.meta && item.meta.length > 0 && <p class="text-muted mt-1">{item.meta.join(', ')}</p>}
+      </li>
+    ))}
+  </ul>
+</Section>

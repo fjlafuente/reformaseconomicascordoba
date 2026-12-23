@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Gallery from '@/components/sections/Gallery.astro';
+import BeforeAfterShowcase from '@/components/sections/BeforeAfterShowcase.astro';
+import CtaBanner from '@/components/sections/CtaBanner.astro';
+import { getAllPhotos, getProjects } from '@/lib/content';
+import { primaryCta } from '@/config/navigation';
+
+const photos = await getAllPhotos();
+// Los proyectos con `sample: true` son ejemplos y solo se ven en el catálogo interno
+const projects = (await getProjects()).filter((p) => !p.sample);
+const breadcrumbs = [{ label: 'Inicio', href: '/' }, { label: 'Proyectos' }];
+// Las mismas fotos que enseña el muro
+const workPhotos = photos.flatMap(({ media }) => (media.type === 'image' ? [media] : []));
+---
+
+<BaseLayout
+  title="Trabajos de reformas en Córdoba"
+  description="Fotos de reformas en Córdoba: baños, viviendas, locales, patios, piscinas e impermeabilización de azoteas y tejados."
+  schema={{ type: 'CollectionPage', breadcrumbs, photos: workPhotos }}
+>
+  <Hero
+    variant="simple"
+    tone="primary"
+    title="Nuestros trabajos"
+    lead="Baños, viviendas, locales, patios y azoteas. Hay obras terminadas y otras fotografiadas durante los trabajos."
+  >
+    <Breadcrumbs slot="top" items={breadcrumbs} />
+  </Hero>
+  {projects.length > 0 && (
+    <BeforeAfterShowcase variant="full" title="Antes y después" items={projects} />
+  )}
+  <Gallery variant="wall" items={photos} />
+  <CtaBanner tone="soft" title="¿Quieres un cambio parecido?" primary={primaryCta} />
+</BaseLayout>

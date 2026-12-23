@@ -1,0 +1,37 @@
+---
+import { Icon } from 'astro-icon/components';
+
+/** El último elemento es la página actual y puede ir sin href. */
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Migas de pan">
+  <ol class="text-muted flex flex-wrap items-center gap-x-2 text-sm">
+    {items.map(({ label, href }, i) => {
+      const last = i === items.length - 1;
+      return (
+        <li class="flex min-h-11 items-center gap-2">
+          {i > 0 && <Icon name="ph:caret-right" class="size-3.5 shrink-0" aria-hidden="true" />}
+          {href && !last ? (
+            <a
+              href={href}
+              class="hover:text-ink flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {label}
+            </a>
+          ) : (
+            <span
+              aria-current={last ? 'page' : undefined}
+              class:list={[last && 'text-ink font-medium']}
+            >
+              {label}
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

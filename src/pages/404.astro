@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+---
+
+<BaseLayout title="Página no encontrada" noindex schema={false}>
+  <Hero
+    variant="simple"
+    title="Esta página no existe"
+    lead="Puede que la dirección haya cambiado."
+    primary={{ label: 'Volver al inicio', href: '/' }}
+    secondary={{ label: 'Ver servicios', href: '/servicios/' }}
+  />
+</BaseLayout>

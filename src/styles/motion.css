@@ -1,0 +1,148 @@
+/*
+ * ANIMACIONES CON CSS NATIVO
+ * Sin JavaScript. Todo lo ligado al scroll va dentro de @supports: el navegador que no lo admita
+ * muestra el contenido quieto y completo. Con «reducir movimiento» activado no se anima nada.
+ *
+ *   data-reveal            el bloque sube y aparece al entrar en pantalla
+ *   data-reveal="clip"     la imagen se descubre de abajo arriba
+ *   data-reveal="line"     una línea se dibuja a lo largo
+ *   data-parallax          la imagen se desplaza más despacio que la página
+ *   data-words="load"      titular palabra a palabra al cargar
+ *   data-words="view"      titular palabra a palabra al entrar en pantalla
+ *   data-words="scroll"    las palabras se encienden según avanza el scroll
+ */
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+
+@property --pos {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.word {
+  display: inline-block;
+}
+.word > span {
+  display: inline-block;
+}
+
+@keyframes word-rise {
+  from {
+    translate: 0 1.3em;
+  }
+}
+@keyframes word-light {
+  from {
+    opacity: 0.25;
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+}
+@keyframes reveal-clip {
+  from {
+    clip-path: inset(35% 0 0 0 round var(--radius-media));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius-media));
+  }
+}
+@keyframes reveal-line {
+  from {
+    scale: var(--line-from, 0 1);
+  }
+}
+@keyframes parallax {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
+/* El comparador empieza en «antes» y se abre hasta su posición */
+@keyframes wipe {
+  from {
+    --pos: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  [data-menu-panel] {
+    animation: menu-drop 260ms var(--motion-ease);
+  }
+  [data-menu-item] {
+    animation: menu-drop 380ms var(--motion-ease) backwards;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+
+  [data-words='load'] .word,
+  [data-words='view'] .word {
+    clip-path: inset(-0.15em -0.1em -0.25em);
+  }
+  [data-words='load'] .word > span {
+    animation: word-rise var(--motion-duration) var(--motion-ease) backwards;
+    animation-delay: calc(var(--i) * var(--motion-stagger));
+  }
+  [data-wipe='load'] {
+    animation: wipe 1.6s var(--motion-ease) 300ms backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 260px;
+    }
+    [data-reveal='clip'] {
+      animation-name: reveal-clip;
+      animation-range: entry 0px entry 420px;
+    }
+    [data-reveal='line'] {
+      animation-name: reveal-line;
+      animation-range: entry 60px entry 420px;
+      transform-origin: 0 0;
+    }
+
+    [data-parallax] {
+      scale: 1.14;
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+
+    [data-words='view'],
+    [data-words='scroll'] {
+      view-timeline: --words block;
+    }
+    [data-words='view'] .word > span {
+      animation: word-rise var(--motion-ease) both;
+      animation-timeline: --words;
+      animation-range: entry calc(20px + var(--i) * 16px) entry calc(220px + var(--i) * 16px);
+    }
+    [data-words='scroll'] .word {
+      animation: word-light linear both;
+      animation-timeline: --words;
+      animation-range: cover calc(12% + var(--i) / var(--n) * 26%) cover
+        calc(20% + var(--i) / var(--n) * 26%);
+    }
+
+    /* `backwards`, no `both`: al terminar la entrada, el mando vuelve al usuario */
+    [data-wipe='view'] {
+      animation: wipe linear backwards;
+      animation-timeline: view();
+      animation-range: entry 15% entry 90%;
+    }
+  }
+}

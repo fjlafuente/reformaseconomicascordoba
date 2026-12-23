@@ -1,0 +1,305 @@
+---
+import type { SceneState } from '@/lib/types';
+interface Props {
+  state: SceneState;
+  uid: string;
+}
+const { state, uid } = Astro.props;
+const tile = `url(#${uid}-tile)`;
+const flute = `url(#${uid}-flute)`;
+const leaf = `#${uid}-leaf`;
+const branches = [
+  [-46, 0.7],
+  [-24, 0.95],
+  [0, 1.1],
+  [22, 0.95],
+  [44, 0.75],
+];
+---
+
+{state === 'despues' ? (
+  <g>
+    <defs>
+      <pattern id={`${uid}-tile`} width="164" height="82" y="236" patternUnits="userSpaceOnUse">
+        <rect class="f-wh" width="164" height="82" />
+        <path class="f-sky" d="M41 0H82V41H41ZM123 41H164V82H123Z" />
+        <path class="f-prs" d="M0 41H41V82H0Z" />
+        <path class="f-of" d="M82 0H123V41H82Z" />
+        <path class="s-gr" stroke-width="2" d="M0 0H164M0 41H164M0 0V82M41 0V82M82 0V82M123 0V82" />
+      </pattern>
+      <pattern id={`${uid}-flute`} width="18" height="20" x="384" patternUnits="userSpaceOnUse">
+        <rect class="f-wd" width="18" height="20" />
+        <rect class="f-wd1" x="2" width="4" height="20" />
+        <rect class="f-wd3" x="15" width="3" height="20" />
+      </pattern>
+    </defs>
+    <path class="f-li2" d="M290 690H390L500 900H360ZM405 690H490L650 900H525Z" />
+
+    {/* Frente de azulejo */}
+    <rect y="236" width="872" height="250" fill={tile} />
+    <rect class="f-gr" y="231" width="872" height="6" />
+    <path class="f-li2" d="M400 236H520L700 484H560Z" />
+
+    {/* Ventana */}
+    <rect class="f-sh" x="176" y="142" width="212" height="262" />
+    <rect class="f-wh" x="164" y="130" width="212" height="262" />
+    <rect class="f-sky" x="178" y="144" width="184" height="234" />
+    <circle class="f-ac1" cx="226" cy="200" r="26" />
+    <path class="f-prs" d="M178 378V310Q210 280 244 306Q272 258 312 284Q344 276 362 300V378Z" />
+    <rect class="f-wh" x="265" y="144" width="10" height="234" />
+    <rect class="f-sh" x="178" y="144" width="184" height="9" />
+    <rect class="f-wh" x="152" y="388" width="236" height="14" />
+    <rect class="f-sh" x="152" y="402" width="236" height="6" />
+
+    {/* Balda */}
+    <rect class="f-sh" x="440" y="346" width="396" height="16" />
+    <rect class="f-wd" x="430" y="334" width="396" height="13" />
+    <rect class="f-wd3" x="430" y="343" width="396" height="4" />
+    <path class="f-dk" d="M476 347H482V368H476ZM774 347H780V368H774Z" />
+    <path class="f-pr" d="M446 306H500Q498 334 482 334H464Q448 334 446 306Z" />
+    <path class="f-sh2" d="M500 306Q498 334 482 334H474Q486 326 486 306Z" />
+    <path class="f-ac" d="M450 286H496Q494 306 482 306H464Q452 306 450 286Z" />
+    <path class="f-wh" d="M520 292H552V334H520ZM562 278H594V334H562Z" />
+    <path class="f-ac1" d="M520 306H552V334H520ZM562 300H594V334H562Z" />
+    <path class="f-wd3" d="M518 284H554V292H518ZM560 270H596V278H560Z" />
+    <path class="f-sh" d="M542 292H552V334H542ZM584 278H594V334H584Z" />
+    <circle class="f-wh" cx="640" cy="304" r="30" />
+    <circle class="s-pr" stroke-width="3" cx="640" cy="304" r="21" />
+    <circle class="f-ac" cx="660" cy="312" r="22" />
+    <circle class="s-wh" stroke-width="2.5" cx="660" cy="312" r="14" />
+    <path class="f-pr" d="M700 312H724V334H700ZM732 312H756V334H732Z" />
+    <path class="s-pr" stroke-width="4" d="M725 318Q732 322 725 328M757 318Q764 322 757 328" />
+    {[
+      [110, 0.45],
+      [150, 0.62],
+      [185, 0.5],
+      [40, 0.4],
+      [-20, 0.42],
+      [-60, 0.4],
+    ].map(([r, s]) => (
+      <use href={leaf} transform={`translate(796 306) rotate(${r}) scale(${s})`} />
+    ))}
+    <path class="f-of" d="M778 302H814L808 334H784Z" />
+    <path class="f-gr" d="M802 302H814L808 334H800Z" />
+
+    {/* Muebles bajos */}
+    <rect class="f-pr" y="498" width="872" height="180" />
+    <path
+      class="f-pr2"
+      d="M0 678H872V690H0ZM140 498H144V678H140ZM284 498H288V678H284ZM428 498H432V678H428ZM572 498H576V678H572ZM716 498H720V678H716ZM868 498H872V678H868Z"
+    />
+    <path class="f-pr1" d="M144 498H148V678H144ZM288 498H292V678H288ZM720 498H724V678H720Z" />
+    <path
+      class="f-ac"
+      d="M44 526H100V533H44ZM186 526H242V533H186ZM330 526H386V533H330ZM474 526H530V533H474ZM618 526H674V533H618ZM764 526H820V533H764Z"
+    />
+    <rect class="f-wh" y="482" width="872" height="17" />
+    <rect class="f-sh2" y="499" width="872" height="8" />
+
+    {/* Grifo, placa y encimera */}
+    <path class="s-ac" stroke-width="9" d="M262 482V440Q262 416 286 416Q308 416 308 438" />
+    <path class="s-ac" stroke-width="6" d="M262 464H244" />
+    <rect class="f-gr" x="236" y="480" width="112" height="4" />
+    <rect class="f-dk" x="548" y="477" width="140" height="6" rx="2" />
+    <path class="f-ac" d="M572 432H650V477H572Z" />
+    <path class="f-ac2" d="M628 432H650V477H628Z" />
+    <rect class="f-ac1" x="566" y="424" width="90" height="9" rx="4" />
+    <circle class="f-dk" cx="611" cy="419" r="6" />
+    <path class="s-dk" stroke-width="6" d="M564 446H570M652 446H660" />
+    <path class="f-wd" d="M420 392H480V482H420Z" />
+    <path class="f-wd3" d="M472 392H480V482H472Z" />
+    <circle class="f-wh" cx="446" cy="406" r="5" />
+    <path class="f-pr2" d="M492 438H512V482H492ZM498 416H506V438H498Z" />
+
+    {/* Columnas */}
+    <rect class="f-pr" x="872" y="96" width="328" height="582" />
+    <rect class="f-pr2" x="872" y="678" width="328" height="12" />
+    <rect class="f-pr1" x="872" y="96" width="6" height="582" />
+    <path
+      class="f-pr2"
+      d="M1062 96H1067V678H1062ZM878 288H1062V293H878ZM878 510H1062V515H878ZM1067 420H1200V425H1067Z"
+    />
+    <rect class="f-sh" x="1067" y="96" width="133" height="594" />
+    <path
+      class="f-ac"
+      d="M892 216H899V272H892ZM1078 330H1085V404H1078ZM1078 440H1085V514H1078ZM942 532H998V539H942Z"
+    />
+    <rect class="f-dk" x="890" y="306" width="160" height="188" rx="4" />
+    <rect class="f-pr2" x="904" y="356" width="132" height="116" rx="4" />
+    <path class="f-li" d="M904 440L988 356H1022L906 472H904Z" />
+    <rect class="f-of" x="904" y="342" width="132" height="6" rx="3" />
+    <rect class="f-ac" x="946" y="318" width="48" height="13" rx="2" />
+    <circle class="f-of" cx="918" cy="324" r="7" />
+    <circle class="f-of" cx="1022" cy="324" r="7" />
+
+    {/* Lámparas */}
+    {[480, 720].map((x) => (
+      <g transform={`translate(${x} 214)`}>
+        <path class="s-dk" stroke-width="3" d="M0-214V-66" />
+        <rect class="f-dk" x="-9" y="-78" width="18" height="16" rx="3" />
+        <path class="f-ac" d="M-68 0C-66-44-34-66 0-66C34-66 66-44 68 0Z" />
+        <path class="f-ac2" d="M68 0C66-44 34-66 8-66C34-50 42-28 42 0Z" />
+        <path class="f-li2" d="M-54-8C-50-36-34-50-18-55C-32-42-40-26-42-8Z" />
+        <ellipse class="f-ac1" rx="68" ry="8" />
+        <ellipse class="f-wh" rx="26" ry="5" />
+      </g>
+    ))}
+
+    {/* Isla */}
+    <path class="f-sh2" d="M816 700L910 800V812H384V800H816Z" />
+    <rect x="384" y="592" width="432" height="210" fill={flute} />
+    <rect class="f-sh" x="762" y="592" width="54" height="210" />
+    <rect class="f-sh2" x="384" y="592" width="432" height="14" />
+    <rect class="f-wd3" x="384" y="792" width="432" height="10" />
+    <rect class="f-wh" x="358" y="570" width="484" height="22" rx="3" />
+    <rect class="f-gr" x="358" y="584" width="484" height="8" rx="3" />
+    <circle class="f-ac" cx="478" cy="532" r="15" />
+    <circle class="f-ac2" cx="506" cy="530" r="16" />
+    <circle class="f-ac" cx="532" cy="534" r="14" />
+    <path class="f-of" d="M446 536H564Q556 570 526 570H484Q454 570 446 536Z" />
+    <path class="f-gr" d="M564 536Q556 570 526 570H508Q540 560 542 536Z" />
+    {branches.map(([r, s]) => (
+      <use href={leaf} transform={`translate(738 526) rotate(${r}) scale(${s})`} />
+    ))}
+    <path class="f-ac1" d="M722 520H754L762 570H714Z" />
+    <path class="f-sh" d="M742 520H754L762 570H744Z" />
+
+    {/* Taburetes */}
+    {[498, 702].map((x) => (
+      <g transform={`translate(${x} 0)`}>
+        <ellipse class="f-sh2" cx="10" cy="826" rx="56" ry="7" />
+        <path class="s-dk" stroke-width="7" d="M-28 672L-42 824M28 672L42 824M-36 768H36" />
+        <rect class="f-pr" x="-46" y="656" width="92" height="20" rx="10" />
+        <path class="f-pr2" d="M-46 666H46Q46 676 36 676H-36Q-46 676-46 666Z" />
+      </g>
+    ))}
+  </g>
+) : (
+  <g>
+    <defs>
+      <pattern id={`${uid}-tile`} width="62" height="62" y="236" patternUnits="userSpaceOnUse">
+        <rect class="f-g1" width="62" height="62" />
+        <rect class="f-b1" x="31" width="31" height="31" />
+        <path class="s-g3" stroke-width="2" d="M0 0H62M0 31H62M0 0V62M31 0V62" />
+      </pattern>
+    </defs>
+    <path class="f-li" d="M290 690H390L500 900H360ZM405 690H490L650 900H525Z" />
+    <path class="f-b2" d="M880 0H1120Q1120 70 1060 74Q1020 112 970 80Q900 84 880 0Z" />
+
+    {/* Azulejo antiguo */}
+    <rect y="236" width="872" height="250" fill={tile} />
+    <rect class="f-b2" y="228" width="872" height="9" />
+    <path
+      class="f-g3"
+      d="M403 391H434V453H403ZM434 422H465V453H434ZM806 360H837V391H806ZM93 329H124V360H93Z"
+    />
+    <path
+      class="f-g4"
+      d="M403 391H434V397H409V453H403ZM434 422H465V428H434ZM806 360H837V366H812V391H806ZM93 329H124V335H99V360H93Z"
+    />
+    <path class="s-g4" stroke-width="2" d="M720 350L734 380L726 410L744 440M40 236L56 270L46 300" />
+
+    {/* Ventana */}
+    <rect class="f-sh" x="174" y="140" width="212" height="262" />
+    <rect class="f-g1" x="164" y="130" width="212" height="262" />
+    <rect class="f-g2" x="184" y="150" width="172" height="224" />
+    <path class="f-li2" d="M184 280L300 150H340L184 326Z" />
+    <path class="f-g1" d="M262 150H278V374H262ZM184 250H356V262H184Z" />
+    <path class="s-g3" stroke-width="2" d="M184 150H356V374H184Z" />
+    <rect class="f-g2" x="152" y="388" width="236" height="14" />
+    <path
+      class="f-b2"
+      d="M176 142H364V196Q344 206 324 196Q304 206 284 196Q264 206 244 196Q224 206 204 196Q190 204 176 196Z"
+    />
+    <path
+      class="f-sh"
+      d="M200 142H212V199L200 196ZM246 142H258V201L246 196ZM292 142H304V200L292 199ZM336 142H348V200L336 199Z"
+    />
+
+    {/* Muebles altos */}
+    <rect class="f-sh2" x="430" y="334" width="408" height="12" />
+    <rect class="f-b3" x="430" y="124" width="400" height="210" />
+    <path class="f-b2" d="M438 132H526V326H438ZM534 132H626V326H534ZM734 132H822V326H734Z" />
+    <rect class="f-g5" x="634" y="132" width="92" height="194" />
+    <path class="f-g4" d="M634 226H726V234H634Z" />
+    <path class="f-g2" d="M650 196H674V226H650ZM684 206H708V226H684ZM656 290H704V326H656Z" />
+    <path
+      class="s-g4"
+      stroke-width="3"
+      d="M452 148H512V310H452ZM548 148H612V310H548ZM748 148H808V310H748Z"
+    />
+    <path class="f-b2" d="M632 136L690 152V344L632 330Z" />
+    <path class="s-g4" stroke-width="3" d="M642 154L680 164V326L642 316Z" />
+    <path
+      class="f-g5"
+      d="M514 226H520V250H514ZM540 226H546V250H540ZM738 226H744V250H738ZM682 244H687V266H682Z"
+    />
+
+    {/* Muebles bajos */}
+    <rect class="f-b3" y="500" width="872" height="190" />
+    <path
+      class="f-b2"
+      d="M8 542H136V674H8ZM144 542H280V674H144ZM288 542H424V674H288ZM432 542H530V674H432ZM700 542H864V674H700ZM8 510H136V534H8ZM144 510H280V534H144ZM288 510H424V534H288ZM432 510H530V534H432ZM700 510H864V534H700Z"
+    />
+    <path
+      class="s-g4"
+      stroke-width="3"
+      d="M24 558H120V658H24ZM160 558H264V658H160ZM304 558H408V658H304ZM448 558H514V658H448ZM716 558H848V658H716Z"
+    />
+    <path
+      class="f-g5"
+      d="M62 520H82V525H62ZM202 520H222V525H202ZM346 520H366V525H346ZM472 520H490V525H472ZM772 520H792V525H772Z"
+    />
+    <rect class="f-g2" y="482" width="872" height="18" />
+    <path class="f-g4" d="M0 494H872V500H0ZM380 482H404L398 490H386Z" />
+    <rect class="f-sh" y="500" width="872" height="8" />
+    <path class="s-g4" stroke-width="8" d="M262 482V446H300V456" />
+    <path class="s-g4" stroke-width="5" d="M250 462H274" />
+
+    {/* Cocina de gas */}
+    <rect class="f-g1" x="538" y="478" width="154" height="212" rx="4" />
+    <rect class="f-sh" x="668" y="482" width="24" height="208" />
+    <rect class="f-g4" x="534" y="472" width="162" height="10" rx="3" />
+    <path class="f-g5" d="M556 466H600V472H556ZM632 466H676V472H632Z" />
+    {[562, 594, 636, 668].map((x) => (
+      <circle class="f-g5" cx={x} cy="502" r="7" />
+    ))}
+    <rect class="f-g4" x="556" y="542" width="118" height="92" rx="6" />
+    <path class="f-li" d="M556 604L616 542H646L560 634H556Z" />
+    <rect class="f-g3" x="556" y="526" width="118" height="7" rx="3" />
+    <path class="f-g3" d="M628 436H680L674 466H634Z" />
+    <path class="s-g5" stroke-width="5" d="M680 444H706" />
+
+    {/* Frigorífico */}
+    <path class="f-sh2" d="M1062 260H1080V690H1062Z" />
+    <rect class="f-g1" x="888" y="236" width="176" height="446" rx="16" />
+    <path class="f-sh" d="M1032 236H1048Q1064 236 1064 252V666Q1064 682 1048 682H1032Z" />
+    <path class="f-g3" d="M888 366H1064V371H888ZM904 318H912V356H904ZM904 384H912V446H904Z" />
+    <path class="f-g5" d="M904 682H926V692H904ZM1026 682H1048V692H1026Z" />
+    <path class="f-b2" d="M970 616Q996 604 1006 628Q1010 660 984 664Q960 656 970 616Z" />
+    <path class="s-g4" stroke-width="4" d="M1140 0V360M1140 400Q1140 460 1110 470" />
+    <rect class="f-g1" x="1116" y="360" width="48" height="42" rx="4" />
+    <path class="f-g5" d="M1130 378H1136V384H1130ZM1144 378H1150V384H1144Z" />
+
+    {/* Bombilla */}
+    <path class="s-g5" stroke-width="3" d="M600 0V58" />
+    <rect class="f-g5" x="591" y="56" width="18" height="20" rx="3" />
+    <path
+      class="f-ac1"
+      d="M592 76H608Q622 92 616 106Q610 118 600 118Q590 118 584 106Q578 92 592 76Z"
+    />
+
+    {/* Mesa de formica */}
+    <path class="f-sh2" d="M420 800H830L846 814H404Z" />
+    <path class="s-g4" stroke-width="10" d="M420 630L404 802M780 630L796 802" />
+    <path class="s-g3" stroke-width="7" d="M466 630L458 770M734 630L742 770" />
+    <rect class="f-g3" x="402" y="612" width="396" height="22" />
+    <rect class="f-g1" x="384" y="596" width="432" height="18" rx="4" />
+    <rect class="f-g4" x="384" y="609" width="432" height="5" rx="2" />
+    <path class="f-g4" d="M460 566H510V596H460Z" />
+    <path class="s-g4" stroke-width="4" d="M511 572Q526 580 511 588" />
+    <path class="s-g5" stroke-width="7" d="M576 716L562 826M656 716L670 826M570 780H662" />
+    <rect class="f-b3" x="558" y="702" width="116" height="16" rx="5" />
+    <path class="f-g2" d="M628 702H652L644 712L632 710Z" />
+  </g>
+)}

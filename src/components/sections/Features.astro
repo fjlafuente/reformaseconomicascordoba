@@ -1,0 +1,45 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from '@/components/ui/Section.astro';
+import Card from '@/components/ui/Card.astro';
+import { cardTone, type SectionBase } from './types';
+
+interface Props extends SectionBase {
+  items: { title: string; text: string; icon: string }[];
+  columns?: 2 | 3 | 4;
+  variant?: 'plain' | 'cards';
+}
+const { items, columns = 3, variant = 'plain', ...section } = Astro.props;
+const ItemTitle = section.title ? 'h3' : 'h2';
+const grids = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+};
+---
+
+<Section {...section}>
+  <ul
+    class:list={[
+      'grid',
+      variant === 'plain' ? 'gap-x-8 gap-y-10 lg:gap-x-12' : 'gap-5',
+      grids[columns],
+    ]}
+  >
+    {items.map((item) =>
+      variant === 'plain' ? (
+        <li class="border-ink min-w-0 border-t-2 pt-6" data-reveal>
+          <Icon name={item.icon} class="text-primary size-9" aria-hidden="true" />
+          <ItemTitle class="text-h3 mt-5">{item.title}</ItemTitle>
+          <p class="text-muted mt-2">{item.text}</p>
+        </li>
+      ) : (
+        <Card as="li" tone={cardTone(section.tone)} class="min-w-0" data-reveal>
+          <Icon name={item.icon} class="text-primary size-9" aria-hidden="true" />
+          <ItemTitle class="text-h3 mt-8">{item.title}</ItemTitle>
+          <p class="text-muted mt-2">{item.text}</p>
+        </Card>
+      ),
+    )}
+  </ul>
+</Section>

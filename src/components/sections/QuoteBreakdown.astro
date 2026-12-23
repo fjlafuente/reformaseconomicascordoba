@@ -1,0 +1,150 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Cta } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Button from '@/components/ui/Button.astro';
+import type { SectionBase } from './types';
+
+/** Hoja de presupuesto por partidas. Con `taxRate` suma base, IVA y total. */
+interface Props extends SectionBase {
+  caption: string;
+  lines: { concept: string; detail?: string; amount: number }[];
+  note?: string;
+  /** Tipo de IVA en tanto por uno, p. ej. 0.21. */
+  taxRate?: number;
+  cta?: Cta;
+  points?: string[];
+}
+const {
+  caption,
+  lines,
+  note,
+  taxRate,
+  cta,
+  points = [],
+  title,
+  intro,
+  align,
+  ...section
+} = Astro.props;
+
+const toCents = (n: number) => Math.round(n * 100) / 100;
+const base = toCents(lines.reduce((sum, line) => sum + line.amount, 0));
+const tax = taxRate === undefined ? 0 : toCents(base * taxRate);
+const digits = [...lines.map((l) => l.amount), tax].every(Number.isInteger) ? 0 : 2;
+const money = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  useGrouping: 'always',
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits,
+});
+const percent =
+  taxRate === undefined
+    ? ''
+    : (taxRate * 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+const hasAside = Boolean(title || intro || cta || points.length);
+
+const labelCell = 'py-3.5 pr-4 pl-5 text-left align-top sm:pl-8';
+const amountCell = 'py-3.5 pr-5 text-right align-top whitespace-nowrap tabular-nums sm:pr-8';
+---
+
+<Section {...section}>
+  <div
+    class:list={[
+      'grid gap-10',
+      hasAside ? 'lg:grid-cols-12 lg:items-center lg:gap-12' : 'mx-auto max-w-3xl',
+    ]}
+  >
+    {hasAside && (
+      <div class="min-w-0 lg:col-span-5">
+        {title && (
+          <Heading title={title} intro={intro} align={align === 'center' ? 'center' : 'left'} />
+        )}
+        {!title && intro && <p class="text-lead text-muted">{intro}</p>}
+        {points.length > 0 && (
+          <ul class="mt-7 space-y-3">
+            {points.map((point) => (
+              <li class="flex gap-3">
+                <Icon
+                  name="ph:check-bold"
+                  class="text-primary mt-1 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span class="min-w-0">{point}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {cta && (
+          <Button href={cta.href} icon={cta.icon} size="lg" class="mt-9">
+            {cta.label}
+          </Button>
+        )}
+      </div>
+    )}
+    <div
+      data-tone="base"
+      class:list={[
+        'rounded-card min-w-0 overflow-clip',
+        hasAside && 'lg:col-span-7',
+        !section.media && (section.tone ?? 'base') === 'base' && 'border-line border',
+      ]}
+    >
+      <table class="w-full border-collapse">
+        <caption class="font-display text-h3 px-5 pt-7 pb-5 text-left font-bold tracking-tight text-balance sm:px-8 sm:pt-9">
+          {caption}
+        </caption>
+        <thead class="text-muted text-sm">
+          <tr>
+            <th scope="col" class="pr-4 pb-2.5 pl-5 text-left font-medium sm:pl-8">
+              Partida
+            </th>
+            <th scope="col" class="pr-5 pb-2.5 text-right font-medium sm:pr-8">
+              Importe
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((line) => (
+            <tr class="border-line border-t" data-reveal>
+              <th scope="row" class:list={[labelCell, 'font-normal']}>
+                {line.concept}
+                {line.detail && <span class="text-muted block text-sm">{line.detail}</span>}
+              </th>
+              <td class={amountCell}>{money.format(line.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          {taxRate !== undefined && (
+            <>
+              <tr class="border-ink border-t-2">
+                <th scope="row" class:list={[labelCell, 'pb-1 font-medium']}>
+                  Base imponible
+                </th>
+                <td class:list={[amountCell, 'pb-1 font-medium']}>{money.format(base)}</td>
+              </tr>
+              <tr class="text-muted">
+                <th scope="row" class:list={[labelCell, 'pt-1 font-normal']}>
+                  IVA ({percent}&nbsp;%)
+                </th>
+                <td class:list={[amountCell, 'pt-1']}>{money.format(tax)}</td>
+              </tr>
+            </>
+          )}
+          <tr class="bg-accent text-on-accent font-display text-2xl font-bold sm:text-3xl">
+            <th scope="row" class="py-5 pr-4 pl-5 text-left sm:pl-8">
+              Total
+            </th>
+            <td class="py-5 pr-5 text-right whitespace-nowrap tabular-nums sm:pr-8">
+              {money.format(toCents(base + tax))}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      {note && <p class="text-muted px-5 py-5 text-sm sm:px-8">{note}</p>}
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,79 @@
+---
+import '@/styles/global.css';
+import { Font, getImage } from 'astro:assets';
+import shareImage from '@/assets/images/exteriores/patio-barbacoa-azulejo.jpg';
+import { site } from '@/config/site';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import MobileActionBar from '@/components/layout/MobileActionBar.astro';
+import Schema from '@/components/seo/Schema.astro';
+import type { PageSchema } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  /** false: el título se publica sin el nombre del negocio. */
+  brand?: boolean;
+  /** Imagen al compartir el enlace. Se recorta a 1200 × 630. */
+  image?: ImageMetadata;
+  /** Datos estructurados propios de la página. false: no publica ninguno. */
+  schema?: PageSchema | false;
+}
+const {
+  title,
+  description = site.description,
+  noindex = site.draft,
+  brand = true,
+  image = shareImage,
+  schema = {},
+} = Astro.props;
+const fullTitle = !brand || title.includes(site.name) ? title : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const share = await getImage({
+  src: image,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+});
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(share.src, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:locale" content={site.locale} />
+    <Font cssVariable="--font-title" preload />
+    <Font cssVariable="--font-body" preload />
+    {schema && <Schema {...schema} url={canonical} title={fullTitle} description={description} />}
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="bg-primary text-on-primary rounded-control sr-only z-50 px-4 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Saltar al contenido
+    </a>
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+    <MobileActionBar />
+  </body>
+</html>

@@ -1,0 +1,63 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from '@/components/ui/Section.astro';
+import Card from '@/components/ui/Card.astro';
+import { cardTone, type SectionBase } from './types';
+
+interface Props extends SectionBase {
+  steps: { title: string; text: string; icon: string; meta?: string }[];
+  variant?: 'timeline' | 'cards';
+}
+const { steps, variant = 'timeline', ...section } = Astro.props;
+const StepTitle = section.title ? 'h3' : 'h2';
+const timelines: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-6',
+};
+const cards: Record<number, string> = {
+  2: 'sm:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+};
+---
+
+<Section {...section}>
+  {variant === 'timeline' ? (
+    <ol class:list={['grid', timelines[steps.length] ?? 'lg:grid-cols-4 lg:gap-y-12']}>
+      {steps.map((step, i) => (
+        <li class="relative grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] gap-x-5 pb-10 last:pb-0 lg:block lg:pb-0">
+          {i < steps.length - 1 && (
+            <span
+              class="bg-primary/35 absolute top-14 bottom-0 left-[1.6875rem] w-0.5 lg:top-[1.6875rem] lg:right-0 lg:bottom-auto lg:left-14 lg:h-0.5 lg:w-auto"
+              data-reveal="line"
+              aria-hidden="true"
+            />
+          )}
+          <span class="bg-primary text-on-primary grid size-14 place-items-center rounded-full">
+            <Icon name={step.icon} class="size-7" aria-hidden="true" />
+          </span>
+          <div class="min-w-0 pt-3 lg:pt-7 lg:pr-8">
+            <StepTitle class="text-h3">{step.title}</StepTitle>
+            {step.meta && <p class="mt-1 font-medium">{step.meta}</p>}
+            <p class="text-muted mt-2">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <ol class:list={['grid gap-5', cards[steps.length] ?? 'sm:grid-cols-2 lg:grid-cols-3']}>
+      {steps.map((step) => (
+        <Card as="li" tone={cardTone(section.tone)} class="min-w-0" data-reveal>
+          <Icon name={step.icon} class="text-primary size-9" aria-hidden="true" />
+          <StepTitle class="text-h3 mt-8">{step.title}</StepTitle>
+          {step.meta && <p class="mt-1 font-medium">{step.meta}</p>}
+          <p class="text-muted mt-2">{step.text}</p>
+        </Card>
+      ))}
+    </ol>
+  )}
+</Section>

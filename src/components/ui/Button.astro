@@ -1,0 +1,60 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Icon } from 'astro-icon/components';
+
+/** Con href es un enlace; sin href, un botón. */
+interface Props extends Omit<HTMLAttributes<'a'>, 'type'> {
+  variant?: 'primary' | 'accent' | 'outline' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: string;
+  iconPosition?: 'start' | 'end';
+  full?: boolean;
+  type?: 'button' | 'submit';
+}
+const {
+  variant = 'primary',
+  size = 'md',
+  icon,
+  iconPosition = 'end',
+  full = false,
+  type = 'button',
+  href,
+  class: className,
+  ...rest
+} = Astro.props;
+const Tag = (href ? 'a' : 'button') as 'a';
+const variants = {
+  primary:
+    'bg-primary text-on-primary hover:bg-[color-mix(in_oklab,var(--c-primary)_88%,var(--c-ink))]',
+  accent:
+    'bg-accent text-on-accent hover:bg-[color-mix(in_oklab,var(--c-accent)_88%,var(--c-on-accent))]',
+  outline: 'border-2 border-current text-ink hover:bg-soft',
+  ghost: 'text-primary underline-offset-4 hover:underline',
+};
+const sizes = {
+  sm: 'min-h-11 px-4 text-sm',
+  md: 'min-h-12 px-5 text-base',
+  lg: 'min-h-14 px-7 text-lg',
+};
+const extra = href ? { href } : { type };
+---
+
+<Tag
+  class:list={[
+    'rounded-control inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-colors',
+    variants[variant],
+    variant === 'ghost' ? 'min-h-11' : sizes[size],
+    full && 'w-full',
+    className,
+  ]}
+  {...(extra as object)}
+  {...rest}
+>
+  {icon && iconPosition === 'start' && (
+    <Icon name={icon} class="size-5 shrink-0" aria-hidden="true" />
+  )}
+  <slot />
+  {icon && iconPosition === 'end' && (
+    <Icon name={icon} class="size-5 shrink-0" aria-hidden="true" />
+  )}
+</Tag>

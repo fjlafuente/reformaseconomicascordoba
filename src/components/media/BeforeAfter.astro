@@ -1,0 +1,147 @@
+---
+import type { ComponentProps } from 'astro/types';
+import type { Media } from '@/lib/types';
+import MediaFrame from './MediaFrame.astro';
+
+/** Comparador antes/después sobre un <input type="range"> nativo. Sin JS queda fijo en `start`. */
+interface Props {
+  before: Media;
+  after: Media;
+  ratio?: ComponentProps<typeof MediaFrame>['ratio'];
+  /** Posición inicial del divisor, de 0 a 100. */
+  start?: number;
+  label?: string;
+  rounded?: boolean;
+  /** Cuándo se abre desde «antes»: al cargar, al entrar en pantalla o nunca. */
+  wipe?: 'load' | 'view' | 'none';
+  class?: string;
+}
+const {
+  before,
+  after,
+  ratio = '4/3',
+  start = 50,
+  label = 'Comparar el antes y el después',
+  rounded = true,
+  wipe = 'view',
+  class: className,
+} = Astro.props;
+const position = Math.min(100, Math.max(0, start));
+const ratios = {
+  square: 'aspect-square',
+  '4/3': 'aspect-[4/3]',
+  '3/2': 'aspect-[3/2]',
+  '16/9': 'aspect-[16/9]',
+  '3/4': 'aspect-[3/4]',
+  fill: 'h-full',
+};
+const tag =
+  'bg-bg text-ink pointer-events-none absolute top-4 rounded-full px-3 py-1 text-sm font-semibold';
+---
+
+<div
+  data-before-after
+  data-wipe={wipe}
+  class:list={[
+    'before-after relative isolate w-full overflow-clip',
+    rounded && 'rounded-media',
+    ratios[ratio],
+    className,
+  ]}
+  style={`--pos:${position}%`}
+>
+  <div class="absolute inset-0">
+    <MediaFrame media={after} ratio="fill" rounded={false} />
+  </div>
+  <div class="before absolute inset-0">
+    <MediaFrame media={before} ratio="fill" rounded={false} />
+  </div>
+
+  <span class:list={[tag, 'left-4']}>Antes</span>
+  <span class:list={[tag, 'right-4']}>Después</span>
+
+  <input
+    type="range"
+    min="0"
+    max="100"
+    step="1"
+    value={position}
+    autocomplete="off"
+    aria-label={label}
+    aria-valuetext={`${Math.round(position)} % antes`}
+  />
+  <div class="divider pointer-events-none absolute inset-0" aria-hidden="true">
+    <span class="bg-bg absolute inset-y-0 -left-0.5 w-1"></span>
+    <span class="handle bg-bg text-ink absolute top-1/2 left-0 grid size-12 -translate-1/2 place-items-center rounded-full">
+      <svg
+        viewBox="0 0 24 24"
+        class="size-6"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M9 7l-5 5 5 5M15 7l5 5-5 5"></path>
+      </svg>
+    </span>
+  </div>
+</div>
+
+<style>
+  .before {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+  /* Ocupa todo el ancho y se mueve con translate: animar `left` contaría como salto de diseño (CLS) */
+  .divider {
+    translate: var(--pos);
+  }
+  .handle {
+    box-shadow: 0 2px 10px color-mix(in oklab, var(--p-ink) 35%, transparent);
+  }
+  /* Sobresale medio tirador por lado para que su centro coincida con el divisor en todo el recorrido. */
+  input {
+    --thumb: 3.5rem;
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--thumb) / -2);
+    width: calc(100% + var(--thumb));
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 100%;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: 100%;
+  }
+  input::-moz-range-track {
+    height: 100%;
+  }
+  input::-moz-range-thumb {
+    width: var(--thumb);
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  input:focus-visible + .divider .handle {
+    outline: 3px solid var(--c-primary);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  document.addEventListener('input', ({ target }) => {
+    if (!(target instanceof HTMLInputElement)) return;
+    const root = target.closest<HTMLElement>('[data-before-after]');
+    if (!root) return;
+    root.style.setProperty('--pos', `${target.value}%`);
+    target.setAttribute('aria-valuetext', `${target.value} % antes`);
+  });
+</script>

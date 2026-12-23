@@ -1,0 +1,57 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  type?: 'text' | 'tel' | 'email' | 'textarea' | 'select';
+  options?: string[];
+  required?: boolean;
+  placeholder?: string;
+  autocomplete?: string;
+  help?: string;
+}
+const {
+  id,
+  label,
+  type = 'text',
+  options = [],
+  required = false,
+  placeholder,
+  autocomplete,
+  help,
+} = Astro.props;
+const control =
+  'mt-2 w-full rounded-control border border-muted/60 bg-bg px-4 py-3 text-base text-ink placeholder:text-muted';
+const common = { id, name: id, required, 'aria-describedby': help ? `${id}-help` : undefined };
+---
+
+<div>
+  <label for={id} class="font-medium">
+    {label}
+    {!required && <span class="text-muted font-normal"> (opcional)</span>}
+  </label>
+  {type === 'textarea' && (
+    <textarea {...common} rows="4" class={control} placeholder={placeholder} />
+  )}
+  {type === 'select' && (
+    <select {...common} class={control}>
+      <option value="">Elige una opción</option>
+      {options.map((o) => (
+        <option value={o}>{o}</option>
+      ))}
+    </select>
+  )}
+  {type !== 'textarea' && type !== 'select' && (
+    <input
+      {...common}
+      type={type}
+      class={control}
+      placeholder={placeholder}
+      autocomplete={autocomplete as 'name'}
+    />
+  )}
+  {help && (
+    <p id={`${id}-help`} class="text-muted mt-1.5 text-sm">
+      {help}
+    </p>
+  )}
+</div>

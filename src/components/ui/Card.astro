@@ -1,0 +1,25 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Tone } from '@/lib/types';
+interface Props extends HTMLAttributes<'div'> {
+  as?: 'div' | 'article' | 'li';
+  tone?: Tone;
+  padding?: 'none' | 'md' | 'lg';
+}
+const {
+  as: Tag = 'div',
+  tone = 'surface',
+  padding = 'md',
+  class: className,
+  ...rest
+} = Astro.props;
+const paddings = { none: '', md: 'p-6', lg: 'p-7 md:p-10' };
+---
+
+<Tag
+  data-tone={tone}
+  class:list={['rounded-card overflow-hidden', paddings[padding], className]}
+  {...rest}
+>
+  <slot />
+</Tag>

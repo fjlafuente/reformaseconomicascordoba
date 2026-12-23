@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import type { Tone } from '@/lib/types';
+import { mainNav, type NavItem } from '@/config/navigation';
+import { site } from '@/config/site';
+import Container from '@/components/ui/Container.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  tone?: Tone;
+}
+const { tone = 'deep' } = Astro.props;
+
+const services: NavItem[] = (await getCollection('servicios'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ id, data }) => ({ label: data.title, href: `/servicios/${id}/` }));
+
+const groups = [
+  { title: 'Servicios', links: services },
+  { title: 'La empresa', links: mainNav.filter(({ href }) => href !== '/servicios/') },
+];
+const contact = [
+  { icon: 'ph:phone', text: site.phone, href: site.phoneHref },
+  { icon: 'ph:whatsapp-logo', text: 'Escribir por WhatsApp', href: site.whatsappHref },
+  { icon: 'ph:envelope-simple', text: site.email, href: `mailto:${site.email}` },
+  { icon: 'ph:clock', text: site.hours },
+  { icon: 'ph:map-pin', text: site.area },
+];
+const linkClass =
+  'text-muted hover:text-ink flex min-h-11 items-center underline-offset-4 hover:underline';
+---
+
+<!-- En móvil, el relleno inferior deja libre el hueco de la barra fija -->
+<footer
+  data-tone={tone}
+  class="pt-16 pb-[calc(9rem+env(safe-area-inset-bottom))] md:pt-20 md:pb-10"
+>
+  <Container>
+    <div class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-x-12">
+      <div>
+        <Logo />
+        <p class="text-muted mt-5 max-w-sm">{site.description}</p>
+      </div>
+      {groups.map(({ title, links }) => (
+        <nav aria-label={title}>
+          <h2 class="text-lg">{title}</h2>
+          <ul class="mt-2">
+            {links.map(({ label, href }) => (
+              <li>
+                <a href={href} class={linkClass}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+      <div>
+        <h2 class="text-lg">Contacto</h2>
+        <ul class="mt-2">
+          {contact.map(({ icon, text, href }) => {
+            const Tag = href ? 'a' : 'span';
+            return (
+              <li>
+                <Tag
+                  href={href}
+                  class:list={[href ? linkClass : 'text-muted flex min-h-11 items-center', 'gap-3']}
+                >
+                  <Icon name={icon} class="size-5 shrink-0" aria-hidden="true" />
+                  <span class="min-w-0 wrap-anywhere">{text}</span>
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+    <p class="border-line text-muted mt-12 border-t pt-6 text-sm">
+      © {new Date().getFullYear()} {site.name}
+    </p>
+  </Container>
+</footer>

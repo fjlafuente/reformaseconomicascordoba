@@ -1,0 +1,60 @@
+/*
+ * GAMAS ALTERNATIVAS (no se cargan en la web, solo en /propuesta/)
+ * Para adoptar una, copia sus valores en el bloque de colores de theme.css.
+ */
+[data-palette='naranjo'] {
+  --p-bg: #ffffff;
+  --p-surface: #f1f6f0;
+  --p-ink: #11301f;
+  --p-muted: #4d6557;
+  --p-line: #d2dfd3;
+  --p-primary: #17683f;
+  --p-on-primary: #ffffff;
+  --p-soft: #d9ecd9;
+  --p-accent: #ff8a2b;
+  --p-on-accent: #11301f;
+  --p-deep: #0f3a26;
+  --p-on-deep: #ffffff;
+}
+[data-palette='mezquita'] {
+  --p-bg: #ffffff;
+  --p-surface: #f8f1ef;
+  --p-ink: #35150f;
+  --p-muted: #74564f;
+  --p-line: #ead7d2;
+  --p-primary: #b2341f;
+  --p-on-primary: #ffffff;
+  --p-soft: #f8dcd4;
+  --p-accent: #f5bd55;
+  --p-on-accent: #35150f;
+  --p-deep: #571c12;
+  --p-on-deep: #ffffff;
+}
+[data-palette='azulejo'] {
+  --p-bg: #ffffff;
+  --p-surface: #eaf6f5;
+  --p-ink: #0b3037;
+  --p-muted: #476469;
+  --p-line: #cbe1e0;
+  --p-primary: #08707a;
+  --p-on-primary: #ffffff;
+  --p-soft: #cdebe8;
+  --p-accent: #ff7a66;
+  --p-on-accent: #0b3037;
+  --p-deep: #084049;
+  --p-on-deep: #ffffff;
+}
+[data-palette='grafito'] {
+  --p-bg: #ffffff;
+  --p-surface: #f3f3f2;
+  --p-ink: #1d1f21;
+  --p-muted: #5c6165;
+  --p-line: #dcdddc;
+  --p-primary: #2b2f33;
+  --p-on-primary: #ffffff;
+  --p-soft: #e3e5e4;
+  --p-accent: #d9f04f;
+  --p-on-accent: #1d1f21;
+  --p-deep: #1d1f21;
+  --p-on-deep: #ffffff;
+}

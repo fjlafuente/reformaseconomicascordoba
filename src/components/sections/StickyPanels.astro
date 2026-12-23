@@ -1,0 +1,93 @@
+---
+import type { Media } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import type { SectionBase } from './types';
+
+/**
+ * Paneles que se apilan al bajar: cada uno tapa al anterior. Solo CSS.
+ * full: imagen a pantalla completa (fotos horizontales de 2000 px o más).
+ * split: foto a media pantalla y alto completo, ideal para fotos verticales de móvil.
+ */
+interface Props extends SectionBase {
+  items: {
+    title: string;
+    text?: string;
+    meta?: string[];
+    media: Media;
+    href?: string;
+    linkLabel?: string;
+  }[];
+  variant?: 'full' | 'split';
+}
+const { items, variant = 'full', ...section } = Astro.props;
+const panel =
+  'relative min-h-[calc(100svh-4.5rem)] overflow-clip [@media(min-height:36rem)]:sticky [@media(min-height:36rem)]:top-18 lg:[@media(min-height:36rem)]:top-20';
+const splitTones = ['primary', 'soft', 'deep'] as const;
+const ItemTitle = section.title ? 'h3' : 'h2';
+---
+
+<Section {...section} width="full" class:list={['pb-0!', !section.title && 'pt-0!']}>
+  <ul>
+    {items.map((item, i) =>
+      variant === 'split' ? (
+        <li
+          data-tone={splitTones[i % splitTones.length]}
+          class:list={[panel, 'grid grid-rows-[52svh_auto] lg:grid-cols-2 lg:grid-rows-1']}
+        >
+          <div class:list={['relative min-w-0', i % 2 === 1 && 'lg:order-last']}>
+            <div class="absolute inset-0">
+              <MediaFrame media={item.media} ratio="fill" rounded={false} />
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col justify-center px-5 pt-8 pb-28 sm:px-8 md:pb-12 lg:px-16">
+            <ItemTitle class="text-h1">{item.title}</ItemTitle>
+            {item.text && <p class="text-lead text-muted mt-4 max-w-md">{item.text}</p>}
+            {item.href && (
+              <Button
+                href={item.href}
+                variant="accent"
+                size="lg"
+                icon="ph:arrow-right"
+                class="mt-8 self-start"
+              >
+                {item.linkLabel ?? 'Ver más'}
+                <span class="sr-only">: {item.title}</span>
+              </Button>
+            )}
+          </div>
+        </li>
+      ) : (
+        <li data-tone="base" class:list={[panel, 'flex flex-col justify-end']}>
+          <MediaFrame
+            media={item.media}
+            ratio="fill"
+            rounded={false}
+            sizes="100vw"
+            class="absolute! inset-0"
+          />
+          <Container class="relative pt-[45svh] pb-24 md:pb-14">
+            <div
+              data-tone={i % 2 ? 'deep' : 'primary'}
+              class:list={['rounded-media max-w-xl p-6 sm:p-9', i % 2 && 'lg:ml-auto']}
+            >
+              <ItemTitle class="text-h2">{item.title}</ItemTitle>
+              {item.meta && item.meta.length > 0 && (
+                <p class="mt-2 font-medium">{item.meta.join(', ')}</p>
+              )}
+              {item.text && <p class="text-lead text-muted mt-3">{item.text}</p>}
+              {item.href && (
+                <Button href={item.href} variant="accent" icon="ph:arrow-right" class="mt-6">
+                  {item.linkLabel ?? 'Ver más'}
+                  <span class="sr-only">: {item.title}</span>
+                </Button>
+              )}
+            </div>
+          </Container>
+        </li>
+      ),
+    )}
+  </ul>
+</Section>

@@ -1,0 +1,100 @@
+---
+import type { Cta, Media } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import Container from '@/components/ui/Container.astro';
+import Heading from '@/components/ui/Heading.astro';
+import Button from '@/components/ui/Button.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import GeneratedTag from '@/components/media/GeneratedTag.astro';
+import type { SectionBase } from './types';
+
+/**
+ * Imagen protagonista a ancho completo con texto o módulos por encima.
+ * overlay: texto sobre la imagen con velo. panel: imagen limpia y texto en un panel que la solapa.
+ * El slot por defecto admite cualquier módulo (tarjetas, cifras, un formulario).
+ */
+interface Props extends SectionBase {
+  media: Media;
+  title: string;
+  variant?: 'overlay' | 'panel';
+  /** Lado del panel. */
+  side?: 'left' | 'right';
+  primary?: Cta;
+  secondary?: Cta;
+}
+const {
+  media,
+  title,
+  intro,
+  variant = 'overlay',
+  side = 'left',
+  scrim = 'bottom',
+  height = 'screen',
+  align,
+  tone,
+  space,
+  id,
+  primary,
+  secondary,
+} = Astro.props;
+const panel = variant === 'panel';
+const strong = panel ? tone === 'primary' || tone === 'deep' : true;
+---
+
+{panel ? (
+  <section id={id} class="relative">
+    <div class="relative h-[62svh] overflow-clip lg:h-[88svh]">
+      <div class="h-full" data-parallax>
+        <MediaFrame media={media} ratio="fill" rounded={false} sizes="100vw" tag={false} />
+      </div>
+      <GeneratedTag media={media} />
+    </div>
+    <Container class="relative -mt-20 pb-16 md:pb-24 lg:-mt-64">
+      <div
+        data-tone={tone ?? 'base'}
+        class:list={['rounded-media max-w-2xl p-6 sm:p-10', side === 'right' && 'lg:ml-auto']}
+      >
+        <Heading title={title} intro={intro} />
+        <slot />
+        {(primary || secondary) && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            {primary && (
+              <Button
+                href={primary.href}
+                icon={primary.icon}
+                size="lg"
+                variant={strong ? 'accent' : 'primary'}
+              >
+                {primary.label}
+              </Button>
+            )}
+            {secondary && (
+              <Button href={secondary.href} icon={secondary.icon} size="lg" variant="outline">
+                {secondary.label}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </Container>
+  </section>
+) : (
+  <Section id={id} media={media} scrim={scrim} height={height} tone={tone} space={space}>
+    <Heading title={title} intro={intro} size="display" effect="scroll" align={align} />
+    {(primary || secondary) && (
+      <div class:list={['mt-9 flex flex-wrap gap-3', align === 'center' && 'justify-center']}>
+        {primary && (
+          <Button href={primary.href} icon={primary.icon} size="lg" variant="accent">
+            {primary.label}
+          </Button>
+        )}
+        {secondary && (
+          <Button href={secondary.href} icon={secondary.icon} size="lg" variant="outline">
+            {secondary.label}
+          </Button>
+        )}
+      </div>
+    )}
+    <slot />
+  </Section>
+)}

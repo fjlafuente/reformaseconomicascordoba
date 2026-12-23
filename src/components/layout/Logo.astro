@@ -1,0 +1,26 @@
+---
+import { site } from '@/config/site';
+
+/** compact deja solo el símbolo; el nombre sigue disponible para lectores de pantalla. */
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<a
+  href="/"
+  class="rounded-control inline-flex min-h-11 min-w-11 shrink-0 items-center gap-2.5 sm:gap-3"
+>
+  <svg viewBox="0 0 32 32" class="size-10 shrink-0 sm:size-11" aria-hidden="true">
+    <rect width="32" height="32" rx="8" fill="var(--c-primary)"></rect>
+    <path d="M9 27v-9a8 8 0 1 1 14 0v9z" fill="var(--c-on-primary)"></path>
+    <path d="M13 27v-9a5 5 0 1 1 6 0v9z" fill="var(--c-accent)"></path>
+  </svg>
+  <span class:list={[compact ? 'sr-only' : 'flex flex-col whitespace-nowrap']}>
+    <span class="font-display text-ink text-base leading-tight font-bold tracking-tight sm:text-lg sm:leading-tight">
+      {site.shortName}
+    </span>{' '}
+    <span class="text-muted text-sm leading-tight">{site.city}</span>
+  </span>
+</a>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import Hero from '@/components/sections/Hero.astro';
+import StickyPanels from '@/components/sections/StickyPanels.astro';
+import Process from '@/components/sections/Process.astro';
+import CtaBanner from '@/components/sections/CtaBanner.astro';
+import { getServices } from '@/lib/content';
+import { process } from '@/data/home';
+import { primaryCta } from '@/config/navigation';
+
+const services = await getServices();
+const breadcrumbs = [{ label: 'Inicio', href: '/' }, { label: 'Servicios' }];
+---
+
+<BaseLayout
+  title="Servicios de reformas en Córdoba"
+  description="Reforma de baños, cocinas, viviendas, locales y patios en Córdoba, e impermeabilización de azoteas y tejados."
+  schema={{
+    type: 'CollectionPage',
+    breadcrumbs,
+    list: services.map((s) => ({ name: s.title, href: s.href })),
+  }}
+>
+  <Hero
+    variant="simple"
+    tone="soft"
+    title="Servicios de reformas en Córdoba"
+    lead="Desde un baño hasta una vivienda completa. Elige qué quieres reformar para ver qué incluye."
+  >
+    <Breadcrumbs slot="top" items={breadcrumbs} />
+  </Hero>
+  <StickyPanels
+    variant="split"
+    items={services.map((s) => ({ ...s, text: s.summary, linkLabel: 'Ver qué incluye' }))}
+  />
+  <Process tone="surface" variant="cards" title="Cómo trabajamos" steps={process} />
+  <CtaBanner
+    title="¿Tienes claro qué necesitas?"
+    text="Cuéntanoslo y te decimos cómo empezar."
+    primary={primaryCta}
+  />
+</BaseLayout>

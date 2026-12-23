@@ -1,0 +1,203 @@
+---
+import type { Cta, Media } from '@/lib/types';
+import Section from '@/components/ui/Section.astro';
+import Container from '@/components/ui/Container.astro';
+import Button from '@/components/ui/Button.astro';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import type { SectionBase } from './types';
+
+/**
+ * Galería de fotos. `strip` y `wall` respetan la proporción de cada foto, vertical u horizontal.
+ * strip: tira horizontal de borde a borde; con ratón también se arrastra. wall: muro en columnas.
+ * mosaic: retícula sin huecos; la primera destaca.
+ */
+interface Props extends SectionBase {
+  items: { media: Media; caption?: string }[];
+  variant?: 'strip' | 'wall' | 'mosaic';
+  cta?: Cta;
+}
+const { items, variant = 'strip', cta, ...section } = Astro.props;
+const aspect = (media: Media) =>
+  media.type === 'image' ? `${media.src.width} / ${media.src.height}` : '4 / 3';
+---
+
+<Section {...section} width="full">
+  {variant === 'strip' && (
+    <ul
+      class="strip flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 md:gap-5"
+      tabindex="0"
+      role="group"
+      aria-label={section.title ?? 'Galería de imágenes'}
+    >
+      {items.map((item) => (
+        <li class="shrink-0 snap-start">
+          <div
+            class="h-[56svh] max-h-[40rem] max-w-[80vw]"
+            style={`aspect-ratio:${aspect(item.media)}`}
+          >
+            <MediaFrame media={item.media} ratio="fill" sizes="(min-width: 1024px) 40vw, 80vw" />
+          </div>
+          {/* contain: el pie no ensancha la foto */}
+          {item.caption && <p class="mt-3 font-medium [contain:inline-size]">{item.caption}</p>}
+        </li>
+      ))}
+    </ul>
+  )}
+  {variant === 'wall' && (
+    <Container width="wide">
+      <ul class="columns-1 gap-4 min-[30rem]:columns-2 lg:columns-3 lg:gap-6">
+        {items.map((item) => (
+          <li class="mb-6 break-inside-avoid lg:mb-8">
+            <div style={`aspect-ratio:${aspect(item.media)}`}>
+              <MediaFrame
+                media={item.media}
+                ratio="fill"
+                sizes="(min-width: 1024px) 33vw, (min-width: 480px) 50vw, 100vw"
+              />
+            </div>
+            {item.caption && <p class="mt-2.5 font-medium">{item.caption}</p>}
+          </li>
+        ))}
+      </ul>
+    </Container>
+  )}
+  {variant === 'mosaic' && (
+    <ul class="grid auto-rows-[42vw] grid-cols-2 gap-1 lg:auto-rows-[22vw] lg:grid-cols-4">
+      {items.map((item, i) => (
+        <li
+          class:list={[
+            'relative min-w-0',
+            i === 0 && 'col-span-2 row-span-2',
+            items.length === 4 && i === 3 && 'col-span-2',
+          ]}
+        >
+          <MediaFrame media={item.media} ratio="fill" rounded={false} />
+          {item.caption && (
+            <p class="bg-bg text-ink absolute bottom-3 left-3 rounded-full px-3 py-1 text-sm font-medium max-sm:hidden">
+              {item.caption}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+  {cta && (
+    <Container class="mt-8">
+      <Button href={cta.href} variant="outline" icon={cta.icon ?? 'ph:arrow-right'}>
+        {cta.label}
+      </Button>
+    </Container>
+  )}
+</Section>
+
+<style>
+  .strip {
+    --gutter: max(1.25rem, (100vw - 80rem) / 2 + 2rem);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-primary) transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .strip {
+      cursor: grab;
+    }
+  }
+  .strip[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+    /* El anclaje frenaría el arrastre; vuelve al terminar */
+    scroll-snap-type: none;
+  }
+</style>
+
+<script>
+  // Solo ratón: en táctil y trackpad ya funciona el desplazamiento nativo.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.strip').forEach((strip) => {
+    let startX = 0;
+    let startLeft = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let speed = 0; // px por ms
+    let pressed = false;
+    let frame = 0;
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      delete strip.dataset.dragging;
+    };
+
+    // Al soltar, avanza según el impulso y se detiene al inicio de la foto más cercana
+    const settle = () => {
+      const from = strip.scrollLeft;
+      const max = strip.scrollWidth - strip.clientWidth;
+      // Como mucho media pantalla, para que un tirón no salte media galería
+      const limit = strip.clientWidth / 2;
+      const goal = from + Math.min(limit, Math.max(-limit, speed * 300));
+      const edge =
+        strip.getBoundingClientRect().left + parseFloat(getComputedStyle(strip).paddingLeft);
+      const stops = [...strip.children].map((item) =>
+        Math.min(max, Math.max(0, from + item.getBoundingClientRect().left - edge)),
+      );
+      const to = [...stops, max].reduce((a, b) =>
+        Math.abs(b - goal) < Math.abs(a - goal) ? b : a,
+      );
+      if (calm.matches) {
+        strip.scrollLeft = to;
+        return stop();
+      }
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / 450));
+        strip.scrollLeft = from + (to - from) * (1 - (1 - t) ** 3);
+        if (t < 1) frame = requestAnimationFrame(step);
+        else stop();
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    strip.addEventListener('dragstart', (event) => event.preventDefault());
+    strip.addEventListener('wheel', () => !pressed && stop(), { passive: true });
+    strip.addEventListener('keydown', () => !pressed && stop());
+
+    strip.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      // La barra de desplazamiento queda por debajo del contenido y conserva su función
+      if (event.clientY > strip.getBoundingClientRect().top + strip.clientHeight) return;
+      stop();
+      pressed = true;
+      speed = 0;
+      startX = lastX = event.clientX;
+      lastTime = event.timeStamp;
+      startLeft = strip.scrollLeft;
+    });
+
+    strip.addEventListener('pointermove', (event) => {
+      if (!pressed) return;
+      if (!('dragging' in strip.dataset)) {
+        // Unos píxeles de margen para no confundir un clic con un arrastre
+        if (Math.abs(event.clientX - startX) < 5) return;
+        strip.dataset.dragging = '';
+        strip.setPointerCapture(event.pointerId);
+      }
+      strip.scrollLeft = startLeft - (event.clientX - startX);
+      const elapsed = event.timeStamp - lastTime;
+      if (elapsed > 0) speed = speed * 0.3 + ((lastX - event.clientX) / elapsed) * 0.7;
+      lastX = event.clientX;
+      lastTime = event.timeStamp;
+    });
+
+    const release = (event: PointerEvent) => {
+      if (!pressed) return;
+      pressed = false;
+      if (!('dragging' in strip.dataset)) return;
+      // Si se ha parado antes de soltar, no hay impulso
+      if (event.timeStamp - lastTime > 80) speed = 0;
+      settle();
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+  });
+</script>

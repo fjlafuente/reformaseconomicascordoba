@@ -1,0 +1,42 @@
+---
+import Section from '@/components/ui/Section.astro';
+import Card from '@/components/ui/Card.astro';
+import { cardTone, type SectionBase } from './types';
+
+interface Props extends SectionBase {
+  items: { quote: string; name: string; detail?: string }[];
+  columns?: 2 | 3;
+  /** Muestra el aviso de que las opiniones son de ejemplo. */
+  sample?: boolean;
+}
+const { items, columns = 3, sample = false, ...section } = Astro.props;
+const grids = { 2: 'md:grid-cols-2', 3: 'md:grid-cols-2 lg:grid-cols-3' };
+---
+
+<Section {...section}>
+  {sample && (
+    <p class="text-muted mb-6 text-sm">
+      Opiniones de ejemplo, pendientes de sustituir por reseñas reales
+    </p>
+  )}
+  <ul class:list={['grid gap-5', grids[columns]]}>
+    {items.map((item) => (
+      <Card as="li" tone={cardTone(section.tone)} padding="lg" class="min-w-0">
+        <figure class="flex h-full flex-col justify-between gap-8">
+          <blockquote
+            class:list={[
+              'font-display font-medium text-pretty',
+              columns === 2 ? 'text-h3' : 'text-xl leading-snug',
+            ]}
+          >
+            <p>«{item.quote}»</p>
+          </blockquote>
+          <figcaption>
+            <span class="block font-semibold">{item.name}</span>
+            {item.detail && <span class="text-muted block">{item.detail}</span>}
+          </figcaption>
+        </figure>
+      </Card>
+    ))}
+  </ul>
+</Section>

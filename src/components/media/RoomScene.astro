@@ -1,0 +1,294 @@
+---
+import type { SceneRoom, SceneState } from '@/lib/types';
+import Bano from './scenes/Bano.astro';
+import Cocina from './scenes/Cocina.astro';
+import Salon from './scenes/Salon.astro';
+import Local from './scenes/Local.astro';
+
+/**
+ * Estancia ilustrada que se recolorea con la gama. Aquí viven la cámara común (pared, suelo
+ * en perspectiva) y los tintes `.f-*`; cada archivo de `scenes/` dibuja su mobiliario.
+ */
+interface Props {
+  room: SceneRoom;
+  state?: SceneState;
+  alt?: string;
+  class?: string;
+}
+const { room, state = 'despues', alt, class: className } = Astro.props;
+const Scene = { bano: Bano, cocina: Cocina, salon: Salon, local: Local }[room];
+const uid = `rs-${crypto.randomUUID().slice(0, 8)}`;
+const a11y = alt ? { role: 'img' as const, 'aria-label': alt } : { 'aria-hidden': 'true' as const };
+
+// Suelo: horizonte en y=300, encuentro con la pared en y=690. `z` baja al acercarse a la cámara.
+const old = state === 'antes';
+const wood = !old && (room === 'salon' || room === 'local');
+const step = wood ? 60 : old ? 60 : 100;
+const half = Math.ceil(600 / step);
+const depths = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64];
+const px = (i: number, z: number) => (600 + (i * step) / z).toFixed(1);
+const py = (z: number) => (300 + 390 / z).toFixed(1);
+const quad = (i: number, from: number, to: number) =>
+  `M${px(i, from)} ${py(from)}H${px(i + 1, from)}L${px(i + 1, to)} ${py(to)}H${px(i, to)}Z`;
+const columns = Array.from({ length: half * 2 }, (_, n) => n - half);
+
+const cells = columns.flatMap((i) =>
+  depths.slice(0, -1).map((z, k) => ({ i, k, z, to: depths[k + 1] })),
+);
+const mod = (a: number, b: number) => ((a % b) + b) % b;
+const tinted = (test: (i: number, k: number) => boolean) =>
+  cells
+    .filter((c) => test(c.i, c.k))
+    .map((c) => quad(c.i, c.z, c.to))
+    .join('');
+const plank = (i: number, k: number) => mod(i * 7 + Math.floor((k + mod(i, 3)) / 3) * 5, 9);
+const darker = wood
+  ? tinted((i, k) => plank(i, k) < 2)
+  : old
+    ? tinted((i, k) => mod(i + k, 2) === 0)
+    : tinted((i, k) => mod(i * 5 + k * 3, 11) === 0);
+const lighter = wood ? tinted((i, k) => plank(i, k) > 6) : '';
+const broken = old ? quad(3, 0.82, 0.76) + quad(-5, 0.88, 0.82) + quad(6, 0.94, 0.88) : '';
+const joints =
+  columns.map((i) => `M${px(i, 1)} 690L${px(i, 0.64)} ${py(0.64)}`).join('') +
+  (wood
+    ? cells
+        .filter((c) => c.k > 0 && mod(c.k + mod(c.i, 3), 3) === 0)
+        .map((c) => `M${px(c.i, c.z)} ${py(c.z)}H${px(c.i + 1, c.z)}`)
+        .join('')
+    : depths.map((z) => `M0 ${py(z)}H1200`).join(''));
+---
+
+<svg
+  viewBox="0 0 1200 900"
+  preserveAspectRatio="xMidYMid slice"
+  class:list={['rs block h-full w-full', className]}
+  {...a11y}
+>
+  {/* Dentro de <use> no llegan los selectores .rs, así que la hoja se pinta con variables. */}
+  <defs>
+    <g id={`${uid}-leaf`}>
+      <path style="fill:var(--rs-leaf)" d="M0 0C-20-28-17-70 0-98C17-70 20-28 0 0Z"></path>
+      <path style="fill:var(--p-deep)" d="M0 0C20-28 17-70 0-98Z"></path>
+      <path style="fill:none;stroke:var(--rs-vein);stroke-width:1.6" d="M0 0V-84"></path>
+    </g>
+  </defs>
+  <rect class={old ? 'f-oldwall' : 'f-wall'} width="1200" height="692"></rect>
+  <rect class={old ? 'f-b1' : wood ? 'f-wd' : 'f-of'} y="690" width="1200" height="210"></rect>
+  <path class={old ? 'f-b2' : wood ? 'f-wd2' : 'f-soft'} d={darker}></path>
+  {lighter && <path class="f-wd1" d={lighter} />}
+  {broken && <path class="f-g4" d={broken} />}
+  <path class={old ? 's-g3' : wood ? 's-wd' : 's-gr'} stroke-width="1.5" d={joints}></path>
+  <Scene state={state} uid={uid} />
+</svg>
+
+<style is:global>
+  .rs {
+    --rs-leaf: color-mix(
+      in oklab,
+      var(--p-deep) 72%,
+      color-mix(in oklab, var(--p-primary) 60%, var(--p-bg))
+    );
+    --rs-vein: color-mix(in oklab, var(--p-deep) 50%, var(--p-bg));
+    --rs-gr: color-mix(in oklab, var(--p-ink) 15%, var(--p-bg));
+    --rs-wd: color-mix(
+      in oklab,
+      var(--p-accent) 40%,
+      color-mix(in oklab, var(--p-ink) 20%, var(--p-bg))
+    );
+    --rs-g1: color-mix(
+      in oklab,
+      var(--p-accent) 6%,
+      color-mix(in oklab, var(--p-muted) 11%, var(--p-bg))
+    );
+    --rs-g2: color-mix(
+      in oklab,
+      var(--p-accent) 6%,
+      color-mix(in oklab, var(--p-muted) 25%, var(--p-bg))
+    );
+    --rs-g3: color-mix(
+      in oklab,
+      var(--p-accent) 6%,
+      color-mix(in oklab, var(--p-muted) 42%, var(--p-bg))
+    );
+    --rs-g4: color-mix(
+      in oklab,
+      var(--p-accent) 6%,
+      color-mix(in oklab, var(--p-muted) 64%, var(--p-bg))
+    );
+    --rs-g5: color-mix(
+      in oklab,
+      var(--p-accent) 6%,
+      color-mix(in oklab, var(--p-ink) 74%, var(--p-bg))
+    );
+    --rs-b1: color-mix(
+      in oklab,
+      var(--p-accent) 9%,
+      color-mix(in oklab, var(--p-muted) 21%, var(--p-bg))
+    );
+    --rs-b2: color-mix(
+      in oklab,
+      var(--p-accent) 11%,
+      color-mix(in oklab, var(--p-muted) 35%, var(--p-bg))
+    );
+    --rs-b3: color-mix(
+      in oklab,
+      var(--p-accent) 14%,
+      color-mix(in oklab, var(--p-ink) 46%, var(--p-bg))
+    );
+  }
+  /* Estancia reformada */
+  .rs .f-wall {
+    fill: color-mix(in oklab, var(--p-soft) 62%, var(--p-bg));
+  }
+  .rs .f-soft {
+    fill: var(--p-soft);
+  }
+  .rs .f-pr {
+    fill: var(--p-primary);
+  }
+  .rs .f-pr1 {
+    fill: color-mix(in oklab, var(--p-primary) 86%, var(--p-bg));
+  }
+  .rs .f-pr2 {
+    fill: color-mix(in oklab, var(--p-primary) 82%, var(--p-ink));
+  }
+  .rs .f-prs {
+    fill: color-mix(in oklab, var(--p-primary) 26%, var(--p-bg));
+  }
+  .rs .f-ac {
+    fill: var(--p-accent);
+  }
+  .rs .f-ac1 {
+    fill: color-mix(in oklab, var(--p-accent) 45%, var(--p-bg));
+  }
+  .rs .f-ac2 {
+    fill: color-mix(in oklab, var(--p-accent) 80%, var(--p-ink));
+  }
+  .rs .f-wd {
+    fill: var(--rs-wd);
+  }
+  .rs .f-wd1 {
+    fill: color-mix(in oklab, var(--rs-wd) 78%, var(--p-bg));
+  }
+  .rs .f-wd2 {
+    fill: color-mix(in oklab, var(--rs-wd) 90%, var(--p-ink));
+  }
+  .rs .f-wd3 {
+    fill: color-mix(in oklab, var(--rs-wd) 66%, var(--p-ink));
+  }
+  .rs .f-wh {
+    fill: var(--p-bg);
+  }
+  .rs .f-of {
+    fill: color-mix(in oklab, var(--p-ink) 6%, var(--p-bg));
+  }
+  .rs .f-gr {
+    fill: var(--rs-gr);
+  }
+  .rs .f-dk {
+    fill: var(--p-ink);
+  }
+  .rs .f-sky {
+    fill: color-mix(in oklab, var(--p-primary) 13%, var(--p-bg));
+  }
+  .rs .f-leaf {
+    fill: var(--rs-leaf);
+  }
+  .rs .f-leaf2 {
+    fill: var(--p-deep);
+  }
+  /* Estancia antigua */
+  .rs .f-oldwall {
+    fill: color-mix(in oklab, var(--rs-b1) 82%, var(--rs-g2));
+  }
+  .rs .f-g1 {
+    fill: var(--rs-g1);
+  }
+  .rs .f-g2 {
+    fill: var(--rs-g2);
+  }
+  .rs .f-g3 {
+    fill: var(--rs-g3);
+  }
+  .rs .f-g4 {
+    fill: var(--rs-g4);
+  }
+  .rs .f-g5 {
+    fill: var(--rs-g5);
+  }
+  .rs .f-b1 {
+    fill: var(--rs-b1);
+  }
+  .rs .f-b2 {
+    fill: var(--rs-b2);
+  }
+  .rs .f-b3 {
+    fill: var(--rs-b3);
+  }
+  /* Luz y sombra: se superponen a cualquier color base */
+  .rs .f-sh {
+    fill: var(--p-ink);
+    opacity: 0.12;
+  }
+  .rs .f-sh2 {
+    fill: var(--p-ink);
+    opacity: 0.26;
+  }
+  .rs .f-li {
+    fill: var(--p-bg);
+    opacity: 0.24;
+  }
+  .rs .f-li2 {
+    fill: var(--p-bg);
+    opacity: 0.55;
+  }
+  /* Trazos */
+  .rs [class^='s-'] {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rs .s-wh {
+    stroke: var(--p-bg);
+  }
+  .rs .s-gr {
+    stroke: var(--rs-gr);
+  }
+  .rs .s-dk {
+    stroke: var(--p-ink);
+  }
+  .rs .s-pr {
+    stroke: var(--p-primary);
+  }
+  .rs .s-pr2 {
+    stroke: color-mix(in oklab, var(--p-primary) 76%, var(--p-ink));
+  }
+  .rs .s-prg {
+    stroke: color-mix(in oklab, var(--p-primary) 66%, var(--p-bg));
+  }
+  .rs .s-ac {
+    stroke: var(--p-accent);
+  }
+  .rs .s-wd {
+    stroke: color-mix(in oklab, var(--rs-wd) 76%, var(--p-ink));
+  }
+  .rs .s-leaf {
+    stroke: var(--p-deep);
+  }
+  .rs .s-g1 {
+    stroke: var(--rs-g1);
+  }
+  .rs .s-g2 {
+    stroke: var(--rs-g2);
+  }
+  .rs .s-g3 {
+    stroke: var(--rs-g3);
+  }
+  .rs .s-g4 {
+    stroke: var(--rs-g4);
+  }
+  .rs .s-g5 {
+    stroke: var(--rs-g5);
+  }
+</style>

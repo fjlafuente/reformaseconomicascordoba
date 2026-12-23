@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import type { Media } from '@/lib/types';
+import GeneratedTag from './GeneratedTag.astro';
+import RoomScene from './RoomScene.astro';
+
+/** Marco único para fotos y escenas. Con ratio="fill" ocupa el alto y ancho de su contenedor. */
+interface Props {
+  media: Media;
+  ratio?: 'square' | '4/3' | '3/2' | '16/9' | '3/4' | 'fill';
+  rounded?: boolean;
+  priority?: boolean;
+  sizes?: string;
+  /** Falso cuando el rótulo de imagen generada lo pone el contenedor (fondos con parallax). */
+  tag?: boolean;
+  class?: string;
+}
+const {
+  media,
+  ratio = '4/3',
+  rounded = true,
+  priority = false,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  tag = true,
+  class: className,
+} = Astro.props;
+const ratios = {
+  square: 'aspect-square',
+  '4/3': 'aspect-[4/3]',
+  '3/2': 'aspect-[3/2]',
+  '16/9': 'aspect-[16/9]',
+  '3/4': 'aspect-[3/4]',
+  fill: 'h-full',
+};
+---
+
+<div
+  class:list={[
+    'relative w-full overflow-clip',
+    ratios[ratio],
+    rounded && 'rounded-media',
+    className,
+  ]}
+>
+  {media.type === 'image' ? (
+    <Image
+      src={media.src}
+      alt={media.alt}
+      widths={[400, 640, 960, 1280, 1920, 2560]}
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
+      class="absolute inset-0 h-full w-full object-cover"
+      style={media.focus && `object-position:${media.focus}`}
+    />
+  ) : (
+    <RoomScene room={media.room} state={media.state} alt={media.alt} class="absolute inset-0" />
+  )}
+  {tag && <GeneratedTag media={media} />}
+</div>

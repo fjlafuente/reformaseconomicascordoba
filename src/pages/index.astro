@@ -1,0 +1,95 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Services from '@/components/sections/Services.astro';
+import QuoteBreakdown from '@/components/sections/QuoteBreakdown.astro';
+import Process from '@/components/sections/Process.astro';
+import Features from '@/components/sections/Features.astro';
+import Gallery from '@/components/sections/Gallery.astro';
+import ImageCover from '@/components/sections/ImageCover.astro';
+import Faq from '@/components/sections/Faq.astro';
+import CtaBanner from '@/components/sections/CtaBanner.astro';
+import { getAllPhotos, getServices } from '@/lib/content';
+import banoGris from '@/assets/images/reforma-banos/bano-porcelanico-gris-hornacina.jpg';
+import sueloObra from '@/assets/images/reformas-integrales/obra-suelo-porcelanico-madera.jpg';
+import salonPatio from '@/assets/images/generadas/salon-arco-patio.jpg';
+import patio from '@/assets/images/exteriores/patio-barbacoa-azulejo.jpg';
+import { faqs, process, quoteExample, savings } from '@/data/home';
+import { primaryCta } from '@/config/navigation';
+import { site } from '@/config/site';
+
+const [services, photos] = await Promise.all([getServices(), getAllPhotos()]);
+// La tira no repite las fotos que ya salen como portada de servicio
+const covers = new Set(services.map(({ media }) => media.type === 'image' && media.src.src));
+const works = photos.filter((p) => !covers.has(p.media.src.src)).slice(0, 9);
+const call = { label: 'Llamar ahora', href: site.phoneHref, icon: 'ph:phone' };
+---
+
+<BaseLayout
+  title={`${site.name} | Baños, cocinas y viviendas`}
+  schema={{ faqs, image: { src: patio, alt: 'Patio con barbacoa de obra y azulejo azul' } }}
+>
+  <Hero
+    title="Reformas económicas en Córdoba"
+    lead="Baños, cocinas, viviendas, locales, patios y azoteas. Sabes lo que cuesta cada partida antes de empezar la obra."
+    primary={primaryCta}
+    secondary={call}
+    points={['Precio por partidas', 'Un solo interlocutor', site.area]}
+    before={{ type: 'scene', room: 'cocina', state: 'antes', alt: 'Cocina antes de la reforma' }}
+    media={{ type: 'scene', room: 'cocina', alt: 'Cocina después de la reforma' }}
+  />
+  <Services title="Qué reformamos" items={services} />
+  <QuoteBreakdown
+    media={{ type: 'image', src: banoGris, alt: '' }}
+    scrim="side"
+    title="Un presupuesto que se entiende"
+    intro="Cada trabajo aparece con su precio, para que decidas en qué gastar y en qué ahorrar."
+    points={[
+      'Mano de obra y materiales incluidos',
+      'Los cambios se presupuestan antes de hacerlos',
+      'IVA indicado aparte',
+    ]}
+    cta={{ ...primaryCta }}
+    taxRate={0.21}
+    {...quoteExample}
+  />
+  <Gallery
+    title="Trabajos realizados"
+    intro="Fotos de nuestras obras, algunas terminadas y otras en plena obra."
+    items={works}
+    cta={{ label: 'Ver todos los trabajos', href: '/proyectos/' }}
+  />
+  <Process
+    id="proceso"
+    media={{ type: 'image', src: sueloObra, alt: '' }}
+    title="Cómo trabajamos"
+    steps={process}
+  />
+  <Features
+    title="Dónde se ahorra en una reforma"
+    align="split"
+    intro="Estas son las decisiones que más cambian el precio."
+    items={savings}
+    columns={3}
+  />
+  <ImageCover
+    media={{
+      type: 'image',
+      src: salonPatio,
+      alt: 'Salón con un arco abierto a un patio andaluz',
+      focus: '70% 40%',
+      generated: true,
+    }}
+    title="Tu casa puede cambiar mucho sin gastar de más"
+    intro="Buena parte del precio se decide antes de empezar la obra."
+    primary={primaryCta}
+  />
+  <Faq tone="surface" title="Preguntas frecuentes" items={faqs} />
+  <CtaBanner
+    title="Cuéntanos qué quieres reformar"
+    text="Vemos la vivienda, medimos y te enviamos el presupuesto por partidas."
+    primary={primaryCta}
+    secondary={call}
+    media={{ type: 'image', src: patio, alt: 'Patio con barbacoa de obra y azulejo azul' }}
+  />
+</BaseLayout>

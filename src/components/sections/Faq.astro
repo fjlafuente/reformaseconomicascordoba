@@ -1,0 +1,45 @@
+---
+import { Icon } from 'astro-icon/components';
+import Section from '@/components/ui/Section.astro';
+import Heading from '@/components/ui/Heading.astro';
+import type { SectionBase } from './types';
+
+interface Props extends SectionBase {
+  items: { question: string; answer: string }[];
+  layout?: 'stacked' | 'split';
+}
+const { items, layout = 'split', title, intro, align, ...section } = Astro.props;
+const split = layout === 'split' && Boolean(title);
+const header = split ? {} : { title, intro, align };
+---
+
+<Section {...section} {...header}>
+  <div class:list={[split && 'grid gap-8 lg:grid-cols-12 lg:gap-12']}>
+    {split && title && (
+      <div class="min-w-0 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+        <Heading title={title} intro={intro} />
+      </div>
+    )}
+    <div
+      class:list={[
+        'border-line min-w-0 border-t',
+        split ? 'lg:col-span-8' : 'max-w-4xl',
+        !split && align === 'center' && 'mx-auto',
+      ]}
+    >
+      {items.map((item) => (
+        <details class="group border-line border-b">
+          <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0">{item.question}</span>
+            <Icon
+              name="ph:plus-bold"
+              class="text-primary size-5 shrink-0 transition-transform group-open:rotate-45"
+              aria-hidden="true"
+            />
+          </summary>
+          <p class="text-muted max-w-2xl pr-10 pb-6">{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,60 @@
+---
+import { Icon } from 'astro-icon/components';
+import MediaFrame from '@/components/media/MediaFrame.astro';
+import type { Media } from '@/lib/types';
+
+/** Contenido del desplegable de servicios: una arcada con la foto de cada uno. */
+interface Props {
+  items: { title: string; summary: string; href: string; media: Media }[];
+  all: { label: string; href: string };
+  cta: { label: string; href: string };
+  current: string;
+}
+const { items, all, cta, current } = Astro.props;
+---
+
+<ul class="grid grid-cols-6 gap-4 xl:gap-6">
+  {items.map((item, i) => (
+    <li class="min-w-0" data-menu-item style={`--i:${i}`}>
+      <a
+        href={item.href}
+        aria-current={item.href === current ? 'page' : undefined}
+        class="group/arch rounded-card block"
+      >
+        <span class="border-line group-hover/arch:border-accent group-focus-visible/arch:border-accent group-aria-[current]/arch:border-primary rounded-b-card block rounded-t-[10rem] border-2 p-1.5 transition-colors">
+          <span class="rounded-b-control block overflow-clip rounded-t-[10rem]">
+            <MediaFrame
+              media={{ ...item.media, alt: '' }}
+              ratio="3/4"
+              rounded={false}
+              sizes="220px"
+              class="transition-transform duration-500 motion-safe:group-hover/arch:scale-108"
+            />
+          </span>
+        </span>
+        <span class="font-display group-hover/arch:text-primary mt-3 block text-center text-base leading-tight font-bold text-balance">
+          {item.title}
+        </span>
+        <span class="text-muted mt-1.5 hidden text-center text-sm leading-snug xl:block">
+          {item.summary}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+<div class="border-line mt-7 flex items-center justify-between gap-6 border-t pt-5">
+  <a
+    href={all.href}
+    class="rounded-control text-primary flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+  >
+    {all.label}
+    <Icon name="ph:arrow-right" class="size-5" aria-hidden="true" />
+  </a>
+  <a
+    href={cta.href}
+    class="bg-accent text-on-accent rounded-control flex min-h-12 items-center gap-2 px-5 font-semibold"
+  >
+    <Icon name="ph:clipboard-text" class="size-5" aria-hidden="true" />
+    {cta.label}
+  </a>
+</div>
